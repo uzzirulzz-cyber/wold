@@ -290,3 +290,18 @@ Work Log:
 Stage Summary:
 - Deployment is now fully automated: user downloads ZIP → publishes to GitHub via GitHub Desktop → imports to Vercel → pastes DATABASE_URL → Deploy. Vercel build does the rest (schema swap, table creation, seeding).
 - User needs ZERO local tools except GitHub Desktop (GUI). No bun, no Node.js, no command line, no database commands.
+
+---
+Task ID: 13
+Agent: Main (orchestrator)
+Task: Create zero-terminal deployment guide (user's Windows terminal is broken)
+
+Work Log:
+- Created DEPLOY-NO-TERMINAL.md: a 100% browser-only deployment guide for users with no working terminal. No command prompt, PowerShell, bun, git CLI, or any installs required.
+- Path: download ZIP from sandbox → extract → delete node_modules → create GitHub repo via web → drag-and-drop files into GitHub web upload → create Neon DB via web → import repo into Vercel via web → add DATABASE_URL → Deploy. Vercel build auto-handles schema swap + table creation + seeding.
+- Total time ~11 minutes, all browser clicks + drag-and-drop.
+- Added troubleshooting for common issues (upload failing due to node_modules, build failing due to missing DATABASE_URL, empty site due to skipped seed, lost connection string).
+- Offered alternative: user creates GitHub repo + Personal Access Token, I push code directly from sandbox to their GitHub (zero file uploading on their end).
+
+Stage Summary:
+- User now has a path to deploy with zero terminal usage. All steps are browser-based.
