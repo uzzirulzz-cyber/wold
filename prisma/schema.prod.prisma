@@ -1,0 +1,234 @@
+// Playbeat.Digital Admin Panel — Prisma schema (PostgreSQL, for Vercel/production)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  description    String
+  category       String
+  type           String   // Games, Gift Cards, Software, AI Tools, Accounts, Subscriptions, Top-Up, Game Items
+  brand          String   @default("Playbeat")
+  price          Float
+  comparePrice   Float?
+  stock          Int      @default(0)
+  sku            String
+  status         String   @default("active") // active, draft, out-of-stock
+  featured       Boolean  @default(false)
+  trending       Boolean  @default(false)
+  images         String   @default("[]") // JSON array of URLs
+  gallery        String   @default("[]") // JSON array
+  videoUrl       String?
+  tags           String   @default("[]") // JSON array
+  seoTitle       String?
+  seoDescription String?
+  rating         Float    @default(0)
+  reviewCount    Int      @default(0)
+  salesCount     Int      @default(0)
+  hasLicenseKeys Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([type])
+  @@index([status])
+  @@index([category])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  type        String
+  icon        String?
+  color       String?
+  productCount Int     @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([type])
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  orderNumber   String   @unique
+  customerName  String
+  customerEmail String
+  customerId    String?
+  status        String   @default("pending") // pending, processing, completed, failed, cancelled, refunded
+  paymentStatus String   @default("unpaid") // unpaid, paid, refunded, partial
+  paymentMethod String?
+  subtotal      Float
+  tax           Float    @default(0)
+  discount      Float    @default(0)
+  shipping      Float    @default(0)
+  total         Float
+  currency      String   @default("USD")
+  items         String   @default("[]") // JSON array of order items
+  fraudScore    Int      @default(0)
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status])
+  @@index([customerEmail])
+}
+
+model Customer {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  avatar       String?
+  status       String   @default("active") // active, blocked, pending
+  verified     Boolean  @default(false)
+  walletBalance Float   @default(0)
+  rewardPoints Int      @default(0)
+  totalOrders  Int      @default(0)
+  totalSpent   Float    @default(0)
+  country      String?
+  loginHistory String   @default("[]") // JSON
+  wishlist     String   @default("[]") // JSON of product ids
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  orderId       String
+  orderNumber   String
+  gateway       String // Stripe, PayPal, JazzCash, Easypaisa, Bank Transfer, Manual
+  method        String?
+  amount        Float
+  currency      String @default("USD")
+  status        String // pending, success, failed, refunded
+  transactionId String?
+  createdAt     DateTime @default(now())
+
+  @@index([gateway])
+  @@index([status])
+}
+
+model LicenseKey {
+  id         String   @id @default(cuid())
+  productId  String
+  productName String
+  key        String
+  status     String   @default("available") // available, assigned, used, revoked
+  orderId    String?
+  createdAt  DateTime @default(now())
+
+  @@index([productId])
+  @@index([status])
+}
+
+model Coupon {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  type        String   // percentage, fixed
+  value       Float
+  minOrder    Float    @default(0)
+  maxDiscount Float?
+  usageLimit  Int      @default(0)
+  usedCount   Int      @default(0)
+  status      String   @default("active")
+  validFrom   DateTime
+  validTo     DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model Review {
+  id           String   @id @default(cuid())
+  productId    String
+  productName  String
+  customerName String
+  customerEmail String
+  rating       Int
+  comment      String
+  status       String   @default("pending") // pending, approved, rejected
+  createdAt    DateTime @default(now())
+
+  @@index([status])
+}
+
+model SupportTicket {
+  id           String   @id @default(cuid())
+  subject      String
+  customerName String
+  customerEmail String
+  category     String
+  priority     String   @default("medium") // low, medium, high, urgent
+  status       String   @default("open") // open, pending, resolved, closed
+  message      String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  module    String
+  user      String
+  ip        String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([module])
+}
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      String   @default("Admin") // Super Admin, Admin, Manager, Support, Content Editor, Finance, Marketing
+  status    String   @default("active")
+  avatar    String?
+  lastLogin DateTime?
+  twoFA     Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  type      String   @default("info") // info, success, warning, error
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Campaign {
+  id        String   @id @default(cuid())
+  name      String
+  type      String   // email, sms, push
+  channel   String
+  status    String   @default("draft") // draft, scheduled, active, completed
+  audience  String
+  sent      Int      @default(0)
+  opened    Int      @default(0)
+  clicked   Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  type        String
+  description String
+  user        String
+  createdAt   DateTime @default(now())
+}
+
+model Setting {
+  id    String @id
+  value String
+}

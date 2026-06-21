@@ -1,4 +1,4 @@
-// Playbeat.Digital Admin Panel — Prisma schema (SQLite)
+// Playbeat.Digital Admin Panel — Prisma schema (PostgreSQL, for Vercel/production)
 
 generator client {
   provider = "prisma-client-js"

@@ -252,3 +252,22 @@ Stage Summary:
 - Default local currency is now PKR (Pakistani Rupee) with Pakistan as the default region across the entire admin panel.
 - All prices, revenues, wallets, coupons, taxes, and payments display in Rs (PKR) format.
 - Settings, Payments tax settings, and seed data all default to PKR + Pakistan + Asia/Karachi timezone.
+
+---
+Task ID: 11
+Agent: Main (orchestrator)
+Task: Prepare project for Vercel deployment
+
+Work Log:
+- Created .env.example documenting DATABASE_URL, NEXTAUTH_SECRET, SMTP, and payment gateway env vars.
+- Added postinstall script ("prisma generate") to package.json — critical for Vercel builds (regenerates Prisma client during install).
+- Added db:seed and db:deploy helper scripts to package.json.
+- Created prisma/schema.prod.prisma — identical to schema.prisma but with provider = "postgresql" for production.
+- Created scripts/switch-db.sh — one-command switch between SQLite (dev) and PostgreSQL (prod). Tested both directions: prod switch sets provider=postgresql, dev switch restores provider=sqlite. Verified dev server still returns 200 after round-trip.
+- Created vercel.json with buildCommand "prisma generate && next build" and installCommand "bun install".
+- Created DEPLOY.md — comprehensive step-by-step Vercel + Neon Postgres deployment guide covering: prerequisites, creating free Neon DB, downloading code, switching to Postgres, pushing to GitHub, importing to Vercel, adding DATABASE_URL env var, connecting custom domain (playbeat.digital) with DNS records, post-deploy operations (re-seed, add payment env vars, logs), troubleshooting table, and TL;DR fastest path.
+- Lint clean. Dev server healthy (GET / 200, GET /api/dashboard 200).
+
+Stage Summary:
+- Project is now Vercel-deploy-ready. User runs `bun scripts/switch-db.sh prod` → `db:push` → `db:seed` → `git push` → import on Vercel with DATABASE_URL env var → live.
+- Sandbox remains on SQLite and fully functional.
