@@ -19,6 +19,7 @@ import {
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { motion } from 'framer-motion'
+import { formatPKR } from '@/lib/currency'
 
 type InventorySummary = {
   totalProducts: number
@@ -124,7 +125,7 @@ export function InventoryView() {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
           <SummaryStat label="Total Products" value={summary.totalProducts} icon={Package} gradient="from-blue-500 to-cyan-500" delay={0} />
           <SummaryStat label="Stock Units" value={summary.totalStock} icon={Boxes} gradient="from-orange-500 to-red-500" delay={0.04} />
-          <SummaryStat label="Inventory Value" value={`$${(summary.totalValue / 1000).toFixed(1)}k`} icon={DollarSign} gradient="from-emerald-500 to-teal-500" delay={0.08} />
+          <SummaryStat label="Inventory Value" value={formatPKR(summary.totalValue)} icon={DollarSign} gradient="from-emerald-500 to-teal-500" delay={0.08} />
           <SummaryStat label="Low Stock" value={summary.lowStockCount} icon={AlertTriangle} gradient="from-amber-500 to-yellow-500" delay={0.12} />
           <SummaryStat label="Out of Stock" value={summary.outOfStockCount} icon={XCircle} gradient="from-red-500 to-rose-500" delay={0.16} />
           <SummaryStat label="License Keys" value={summary.availableKeys} icon={KeyRound} gradient="from-violet-500 to-purple-500" delay={0.2} />
@@ -179,7 +180,7 @@ export function InventoryView() {
                             </span>
                             {isLow && !isOut && <span className="ml-2 text-xs text-amber-600">low</span>}
                           </td>
-                          <td className="px-4 py-3 font-semibold">${it.value.toFixed(2)}</td>
+                          <td className="px-4 py-3 font-semibold">{formatPKR(it.value)}</td>
                           <td className="px-4 py-3">
                             <StatusPill status={it.status === 'healthy' ? 'active' : it.status === 'low' ? 'pending' : 'out_of_stock'} />
                           </td>

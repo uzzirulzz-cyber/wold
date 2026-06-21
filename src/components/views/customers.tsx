@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { formatPKR } from '@/lib/currency'
 
 type Customer = any
 
@@ -61,7 +62,7 @@ export function CustomersView() {
         <StatBox label="Total Customers" value={customers.length} icon={Users} color="from-blue-500 to-cyan-500" />
         <StatBox label="Active" value={customers.filter((c) => c.status === 'active').length} icon={CheckCircle2} color="from-emerald-500 to-teal-500" />
         <StatBox label="Blocked" value={customers.filter((c) => c.status === 'blocked').length} icon={Ban} color="from-red-500 to-rose-500" />
-        <StatBox label="Total Wallet Balance" value={`$${customers.reduce((s, c) => s + c.walletBalance, 0).toFixed(0)}`} icon={Wallet} color="from-orange-500 to-amber-500" />
+        <StatBox label="Total Wallet Balance" value={formatPKR(customers.reduce((s, c) => s + c.walletBalance, 0))} icon={Wallet} color="from-orange-500 to-amber-500" />
       </div>
 
       {/* Filters */}
@@ -111,8 +112,8 @@ export function CustomersView() {
                     </td>
                     <td className="px-4 py-3"><p className="text-xs">{c.email}</p><p className="text-xs text-muted-foreground">{c.phone || '—'}</p></td>
                     <td className="px-4 py-3 font-medium">{c.totalOrders}</td>
-                    <td className="px-4 py-3 font-semibold text-emerald-600">${c.totalSpent.toFixed(0)}</td>
-                    <td className="px-4 py-3">${c.walletBalance.toFixed(0)}</td>
+                    <td className="px-4 py-3 font-semibold text-emerald-600">{formatPKR(c.totalSpent)}</td>
+                    <td className="px-4 py-3">{formatPKR(c.walletBalance)}</td>
                     <td className="px-4 py-3"><Badge variant="secondary" className="text-xs"><Award className="mr-1 h-3 w-3" /> {c.rewardPoints}</Badge></td>
                     <td className="px-4 py-3"><StatusPill status={c.status} /></td>
                     <td className="px-4 py-3">
@@ -185,8 +186,8 @@ function CustomerDetail({ id, onClose, onToggleBlock }: { id: string; onClose: (
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: 'Orders', value: c.totalOrders, icon: ShoppingBag, color: 'from-blue-500 to-cyan-500' },
-          { label: 'Total Spent', value: `$${c.totalSpent.toFixed(0)}`, icon: Wallet, color: 'from-emerald-500 to-teal-500' },
-          { label: 'Wallet', value: `$${c.walletBalance.toFixed(0)}`, icon: Wallet, color: 'from-orange-500 to-amber-500' },
+          { label: 'Total Spent', value: formatPKR(c.totalSpent), icon: Wallet, color: 'from-emerald-500 to-teal-500' },
+          { label: 'Wallet', value: formatPKR(c.walletBalance), icon: Wallet, color: 'from-orange-500 to-amber-500' },
           { label: 'Reward Points', value: c.rewardPoints, icon: Award, color: 'from-violet-500 to-purple-500' },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border border-border p-3">
@@ -224,7 +225,7 @@ function CustomerDetail({ id, onClose, onToggleBlock }: { id: string; onClose: (
                   <ShoppingBag className="h-4 w-4 text-blue-500" />
                   <div className="flex-1"><p className="text-sm font-medium">{o.orderNumber}</p><p className="text-xs text-muted-foreground">{new Date(o.createdAt).toLocaleDateString()}</p></div>
                   <StatusPill status={o.status} />
-                  <p className="w-16 text-right text-sm font-semibold">${o.total}</p>
+                  <p className="w-16 text-right text-sm font-semibold">{formatPKR(o.total)}</p>
                 </div>
               ))}
               {data.orders.length === 0 && <EmptyState icon={ShoppingBag} title="No orders yet" />}

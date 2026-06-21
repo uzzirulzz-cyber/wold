@@ -41,7 +41,8 @@ const DEFAULTS: SettingsMap = {
   'general.tagline': 'Premium Digital Marketplace',
   'general.supportEmail': 'support@playbeat.digital',
   'general.timezone': 'Asia/Karachi',
-  'general.currency': 'USD',
+  'general.currency': 'PKR',
+  'general.region': 'Pakistan',
   'general.language': 'en',
   'branding.logoUrl': '',
   'branding.faviconUrl': '',
@@ -71,8 +72,8 @@ const DEFAULTS: SettingsMap = {
   'maintenance.allowedIps': '',
   'region.language': 'en',
   'region.timezone': 'Asia/Karachi',
-  'region.dateFormat': 'MM/DD/YYYY',
-  'region.currencyFormat': 'en-US',
+  'region.dateFormat': 'DD/MM/YYYY',
+  'region.currencyFormat': 'en-PK',
   'region.rtl': 'false',
 }
 
@@ -205,11 +206,19 @@ function GeneralSection({ get, set }: { get: (k: string) => string; set: (k: str
             </SelectContent>
           </Select>
         </Field>
+        <Field label="Region">
+          <Select value={get('general.region')} onValueChange={(v) => set('general.region', v)}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {[['Pakistan', 'Pakistan'], ['United Arab Emirates', 'United Arab Emirates'], ['United States', 'United States'], ['United Kingdom', 'United Kingdom'], ['Saudi Arabia', 'Saudi Arabia'], ['India', 'India'], ['Global', 'Global']].map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </Field>
         <Field label="Currency">
           <Select value={get('general.currency')} onValueChange={(v) => set('general.currency', v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              {[['USD', 'US Dollar ($)', 'USD'], ['PKR', 'Pakistani Rupee (₨)', 'PKR'], ['EUR', 'Euro (€)', 'EUR'], ['GBP', 'British Pound (£)', 'GBP']].map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
+              {[['PKR', 'Pakistani Rupee (Rs)', 'PKR'], ['USD', 'US Dollar ($)', 'USD'], ['EUR', 'Euro (€)', 'EUR'], ['GBP', 'British Pound (£)', 'GBP']].map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
             </SelectContent>
           </Select>
         </Field>
@@ -525,7 +534,7 @@ function RegionSection({ get, set }: { get: (k: string) => string; set: (k: stri
           <Select value={get('region.currencyFormat')} onValueChange={(v) => set('region.currencyFormat', v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              {['en-US', 'ur-PK', 'en-GB', 'de-DE', 'fr-FR'].map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+              {['en-PK', 'en-US', 'ur-PK', 'en-GB', 'de-DE', 'fr-FR'].map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
             </SelectContent>
           </Select>
         </Field>

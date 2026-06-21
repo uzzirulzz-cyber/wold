@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { formatPKR } from '@/lib/currency'
 
 type Order = any
 
@@ -69,7 +70,7 @@ export function OrdersView() {
           { label: 'Total Orders', value: stats.total, icon: ShoppingCart, color: 'from-blue-500 to-cyan-500' },
           { label: 'Pending', value: stats.pending, icon: Clock, color: 'from-amber-500 to-orange-500' },
           { label: 'Completed', value: stats.completed, icon: CheckCircle2, color: 'from-emerald-500 to-teal-500' },
-          { label: 'Revenue (paid)', value: `$${stats.revenue.toFixed(0)}`, icon: Truck, color: 'from-red-500 to-orange-500' },
+          { label: 'Revenue (paid)', value: formatPKR(stats.revenue), icon: Truck, color: 'from-red-500 to-orange-500' },
         ].map((s) => (
           <div key={s.label} className="pb-glass flex items-center gap-3 rounded-2xl p-4 pb-lift">
             <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${s.color} text-white`}><s.icon className="h-5 w-5" /></div>
@@ -130,7 +131,7 @@ export function OrdersView() {
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">{new Date(o.createdAt).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
                     <td className="px-4 py-3"><StatusPill status={o.paymentStatus} /></td>
-                    <td className="px-4 py-3 font-semibold">${o.total}</td>
+                    <td className="px-4 py-3 font-semibold">{formatPKR(o.total)}</td>
                     <td className="px-4 py-3"><StatusPill status={o.status} /></td>
                     <td className="px-4 py-3 text-right">
                       <Button variant="ghost" size="sm" onClick={() => setSelected(o)}><Eye className="mr-1.5 h-4 w-4" /> View</Button>
@@ -212,7 +213,7 @@ function OrderDetail({ order, onUpdate, loading }: { order: Order; onUpdate: (b:
                 <p className="truncate text-sm font-medium">{it.name}</p>
                 <p className="text-xs text-muted-foreground">{it.type} · Qty {it.qty}</p>
               </div>
-              <p className="text-sm font-semibold">${it.total}</p>
+              <p className="text-sm font-semibold">{formatPKR(it.total, { decimals: true })}</p>
             </div>
           ))}
         </div>
@@ -221,11 +222,11 @@ function OrderDetail({ order, onUpdate, loading }: { order: Order; onUpdate: (b:
       {/* Totals */}
       <div className="mt-4 flex justify-end">
         <div className="w-full max-w-xs space-y-1.5 rounded-xl border border-border p-4 text-sm">
-          <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>${order.subtotal}</span></div>
-          <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span>${order.tax}</span></div>
-          {order.discount > 0 && <div className="flex justify-between text-emerald-600"><span>Discount</span><span>-${order.discount}</span></div>}
+          <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatPKR(order.subtotal)}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span>{formatPKR(order.tax)}</span></div>
+          {order.discount > 0 && <div className="flex justify-between text-emerald-600"><span>Discount</span><span>-{formatPKR(order.discount)}</span></div>}
           <Separator className="my-2" />
-          <div className="flex justify-between text-base font-bold"><span>Total</span><span className="pb-gradient-text">${order.total}</span></div>
+          <div className="flex justify-between text-base font-bold"><span>Total</span><span className="pb-gradient-text">{formatPKR(order.total)}</span></div>
         </div>
       </div>
 

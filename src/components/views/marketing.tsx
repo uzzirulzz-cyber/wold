@@ -23,6 +23,7 @@ import {
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { motion } from 'framer-motion'
+import { formatPKR } from '@/lib/currency'
 
 type Coupon = {
   id: string
@@ -206,8 +207,8 @@ function CouponsPanel() {
                           {c.type === 'percentage' ? <><Percent className="mr-1 h-3 w-3" /> Percentage</> : <><DollarSign className="mr-1 h-3 w-3" /> Fixed</>}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 font-semibold">{c.type === 'percentage' ? `${c.value}%` : `$${c.value}`}</td>
-                      <td className="px-4 py-3 text-muted-foreground">${c.minOrder}</td>
+                      <td className="px-4 py-3 font-semibold">{c.type === 'percentage' ? `${c.value}%` : formatPKR(c.value)}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{formatPKR(c.minOrder)}</td>
                       <td className="px-4 py-3">
                         <div className="w-32">
                           <div className="mb-1 flex justify-between text-xs">
@@ -654,7 +655,7 @@ function LoyaltyPanel() {
           </div>
           <div className="rounded-xl border border-border p-3">
             <p className="text-xs text-muted-foreground">Rewards Given</p>
-            <p className="text-xl font-bold pb-count">$3,210</p>
+            <p className="text-xl font-bold pb-count">Rs 3,210</p>
           </div>
         </div>
 

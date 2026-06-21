@@ -224,3 +224,31 @@ Stage Summary:
 - CRUD verified end-to-end for Products and Coupons; order status management verified.
 - Premium UI: glassmorphism + neumorphism + animated stat cards/charts + gradient theme (red/orange/blue/silver) + dark/light mode.
 - Lint clean, no runtime errors, responsive, sticky footer, command palette, notifications all working.
+
+---
+Task ID: 10
+Agent: Main (orchestrator)
+Task: Switch default payment/local currency to PKR (Pakistani Rupee), region-based (Pakistan)
+
+Work Log:
+- Created src/lib/currency.ts with formatPKR() and formatPKRCompact() helpers (symbol "Rs", code PKR, locale en-PK).
+- Updated prisma/seed.ts: added pkr() converter (~Rs 280/$, rounded to nearest 10); applied to all product prices, comparePrice, customer walletBalance & totalSpent, coupon minOrder/maxDiscount/fixed values; set order & payment currency to 'PKR'; set settings general.currency=PKR, general.region=Pakistan.
+- Updated src/app/api/orders/route.ts default currency 'USD' → 'PKR'.
+- Updated all view files to use formatPKR()/Rs instead of $:
+  - dashboard.tsx: 3 revenue StatCards (prefix "Rs "), top product price, recent order totals.
+  - reports.tsx: 6 StatCards (prefix "Rs "), top-selling revenue, top-customer spent, inventory value.
+  - customers.tsx: wallet balance stat, totalSpent & walletBalance cells, detail quick-stats, order totals.
+  - orders.tsx: revenue stat, order total cell, item totals, subtotal/tax/discount/total breakdown.
+  - products.tsx: price & comparePrice cells.
+  - payments.tsx: total processed & refunded stats, transaction amount, refund amount, withdrawal amount, mock tax-collected; tax settings defaults changed to PKR + Pakistan region; currency/region selects reordered with PKR/Pakistan first.
+  - inventory.tsx: inventory value stat, item value cell.
+  - marketing.tsx: coupon value (fixed type) & minOrder cells, mock rewards-given amount.
+- Updated settings.tsx: DEFAULTS general.currency=PKR, added general.region=Pakistan; region.dateformat=DD/MM/YYYY, region.currencyFormat=en-PK; added Region select field (Pakistan first) in General section; currency select reordered with PKR first; currency format select reordered with en-PK first.
+- Ran reseed: 38 products, 120 orders, 48 customers now priced in PKR.
+- Lint clean (0 errors).
+- Agent Browser verification: Dashboard shows "Rs 2,591,855" total revenue; Products show "Rs 12,600 / Rs 22,400"; Orders detail shows "Subtotal Rs 62,160 / Tax Rs 3,108 / Total"; Payments transactions show "Rs 65,268.00 PKR"; Tax Settings defaults to 7.5% / PKR / Pakistan; Settings General shows Asia/Karachi / Pakistan / Pakistani Rupee (Rs). No runtime errors across all views.
+
+Stage Summary:
+- Default local currency is now PKR (Pakistani Rupee) with Pakistan as the default region across the entire admin panel.
+- All prices, revenues, wallets, coupons, taxes, and payments display in Rs (PKR) format.
+- Settings, Payments tax settings, and seed data all default to PKR + Pakistan + Asia/Karachi timezone.

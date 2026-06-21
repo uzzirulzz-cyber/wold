@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
       discount: Number(body.discount) || 0,
       shipping: Number(body.shipping) || 0,
       total: Number(body.total) || 0,
-      currency: 'USD',
+      currency: 'PKR',
       items: JSON.stringify(body.items || []),
       notes: body.notes || null,
     },

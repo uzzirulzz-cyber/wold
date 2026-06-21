@@ -87,6 +87,11 @@ function rand(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
 
+// Convert USD price to PKR (Pakistani Rupee) at ~Rs 280/$, rounded to nearest 10
+function pkr(usd: number): number {
+  return Math.round((usd * 280) / 10) * 10
+}
+
 const firstNames = ['Ali', 'Ahmed', 'Sara', 'Fatima', 'Hassan', 'Ayesha', 'Bilal', 'Zainab', 'Omar', 'Hira', 'Usman', 'Maria', 'Babar', 'Nida', 'Kashif', 'Rabia', 'Tariq', 'Sana', 'Imran', 'Hina']
 const lastNames = ['Khan', 'Ahmed', 'Malik', 'Sheikh', 'Raza', 'Iqbal', 'Hussain', 'Akram', 'Butt', 'Cheema', 'Rana', 'Tariq', 'Aslam', 'Javed', 'Nadeem']
 const countries = ['Pakistan', 'India', 'USA', 'UK', 'UAE', 'Saudi Arabia', 'Canada', 'Australia', 'Germany', 'Bangladesh']
@@ -121,8 +126,8 @@ async function main() {
           category: cat?.name || type,
           type,
           brand: s.brand,
-          price: s.price,
-          comparePrice: s.compare,
+          price: pkr(s.price),
+          comparePrice: s.compare ? pkr(s.compare) : null,
           stock: rand(0, 200),
           sku: 'PB-' + type.slice(0, 3).toUpperCase() + '-' + String(1000 + productIdx),
           status: Math.random() > 0.15 ? 'active' : Math.random() > 0.5 ? 'draft' : 'out-of-stock',
@@ -177,14 +182,14 @@ async function main() {
     const name = fn + ' ' + ln
     const email = (fn + '.' + ln + rand(1, 99)).toLowerCase() + '@example.com'
     const totalOrders = rand(0, 24)
-    const totalSpent = totalOrders * rand(8, 120)
+    const totalSpent = pkr(totalOrders * rand(8, 120))
     customersData.push({
       name, email,
       phone: '+92' + rand(300, 349) + rand(1000000, 9999999),
       avatar: `https://i.pravatar.cc/150?u=${email}`,
       status: Math.random() > 0.12 ? 'active' : Math.random() > 0.5 ? 'pending' : 'blocked',
       verified: Math.random() > 0.3,
-      walletBalance: rand(0, 250),
+      walletBalance: pkr(rand(0, 250)),
       rewardPoints: rand(0, 2400),
       totalOrders,
       totalSpent,
@@ -234,7 +239,7 @@ async function main() {
         tax,
         discount,
         total,
-        currency: 'USD',
+        currency: 'PKR',
         items: JSON.stringify(items),
         fraudScore: rand(0, 100),
         notes: Math.random() > 0.8 ? 'Customer requested fast delivery.' : null,
@@ -279,9 +284,9 @@ async function main() {
       data: {
         code: c.code,
         type: c.type,
-        value: c.value,
-        minOrder: c.minOrder,
-        maxDiscount: c.maxDiscount || null,
+        value: c.type === 'fixed' ? pkr(c.value) : c.value,
+        minOrder: pkr(c.minOrder),
+        maxDiscount: c.maxDiscount ? pkr(c.maxDiscount) : null,
         usageLimit: c.limit,
         usedCount: rand(0, c.limit),
         status: 'active',
@@ -442,7 +447,8 @@ async function main() {
     'general.tagline': 'Premium Digital Marketplace',
     'general.supportEmail': 'support@playbeat.digital',
     'general.timezone': 'Asia/Karachi',
-    'general.currency': 'USD',
+    'general.currency': 'PKR',
+    'general.region': 'Pakistan',
     'general.language': 'English',
     'general.maintenance': 'false',
     'theme.primary': '#ef4444',

@@ -13,6 +13,7 @@ import {
   BarChart3, DollarSign, Receipt, Percent, TrendingUp, RefreshCcw, Download, FileText, FileSpreadsheet,
   Crown, ShoppingBag, CreditCard, Wallet, Boxes, ShieldCheck, Users, FileBarChart,
 } from 'lucide-react'
+import { formatPKR } from '@/lib/currency'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -115,12 +116,12 @@ export function ReportsView() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-          <StatCard title="Total Revenue" value={summary.totalRevenue} prefix="$" icon={DollarSign} gradient="bg-gradient-to-br from-red-500 to-orange-500" delay={0} />
-          <StatCard title="Net Revenue" value={summary.netRevenue} prefix="$" icon={TrendingUp} gradient="bg-gradient-to-br from-emerald-500 to-teal-500" delay={0.05} />
-          <StatCard title="Tax Collected" value={summary.taxCollected} prefix="$" icon={Receipt} gradient="bg-gradient-to-br from-blue-500 to-cyan-500" delay={0.1} />
-          <StatCard title="Total Discount" value={summary.totalDiscount} prefix="$" icon={Percent} gradient="bg-gradient-to-br from-orange-500 to-amber-500" delay={0.15} />
-          <StatCard title="Avg Order Value" value={summary.avgOrderValue} prefix="$" icon={ShoppingBag} gradient="bg-gradient-to-br from-cyan-500 to-blue-500" delay={0.2} />
-          <StatCard title="Refunds" value={summary.refunds} prefix="$" icon={RefreshCcw} gradient="bg-gradient-to-br from-pink-500 to-rose-500" delay={0.25} />
+          <StatCard title="Total Revenue" value={summary.totalRevenue} prefix="Rs " icon={DollarSign} gradient="bg-gradient-to-br from-red-500 to-orange-500" delay={0} />
+          <StatCard title="Net Revenue" value={summary.netRevenue} prefix="Rs " icon={TrendingUp} gradient="bg-gradient-to-br from-emerald-500 to-teal-500" delay={0.05} />
+          <StatCard title="Tax Collected" value={summary.taxCollected} prefix="Rs " icon={Receipt} gradient="bg-gradient-to-br from-blue-500 to-cyan-500" delay={0.1} />
+          <StatCard title="Total Discount" value={summary.totalDiscount} prefix="Rs " icon={Percent} gradient="bg-gradient-to-br from-orange-500 to-amber-500" delay={0.15} />
+          <StatCard title="Avg Order Value" value={summary.avgOrderValue} prefix="Rs " icon={ShoppingBag} gradient="bg-gradient-to-br from-cyan-500 to-blue-500" delay={0.2} />
+          <StatCard title="Refunds" value={summary.refunds} prefix="Rs " icon={RefreshCcw} gradient="bg-gradient-to-br from-pink-500 to-rose-500" delay={0.25} />
         </div>
       )}
 
@@ -186,7 +187,7 @@ export function ReportsView() {
                       </td>
                       <td className="px-5 py-3 font-medium">{p.name}</td>
                       <td className="px-5 py-3 text-right tabular-nums">{p.qty}</td>
-                      <td className="px-5 py-3 text-right font-semibold text-emerald-600">${p.revenue.toLocaleString()}</td>
+                      <td className="px-5 py-3 text-right font-semibold text-emerald-600">{formatPKR(p.revenue)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -232,7 +233,7 @@ export function ReportsView() {
                         </div>
                       </td>
                       <td className="px-5 py-3 text-right tabular-nums">{c.orders}</td>
-                      <td className="px-5 py-3 text-right font-semibold text-emerald-600">${c.spent.toLocaleString()}</td>
+                      <td className="px-5 py-3 text-right font-semibold text-emerald-600">{formatPKR(c.spent)}</td>
                       <td className="px-5 py-3"><StatusPill status={c.status} /></td>
                     </tr>
                   ))}
@@ -276,7 +277,7 @@ export function ReportsView() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <GlassCard className="flex items-center gap-3 p-5">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 text-white"><Boxes className="h-5 w-5" /></div>
-          <div><p className="text-2xl font-bold pb-count">${(data?.inventoryValue ?? 0).toLocaleString()}</p><p className="text-xs text-muted-foreground">Inventory Value</p></div>
+          <div><p className="text-2xl font-bold pb-count">{formatPKR(data?.inventoryValue ?? 0)}</p><p className="text-xs text-muted-foreground">Inventory Value</p></div>
         </GlassCard>
         <GlassCard className="flex items-center gap-3 p-5">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white"><RefreshCcw className="h-5 w-5" /></div>

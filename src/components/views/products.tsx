@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { formatPKR } from '@/lib/currency'
 
 const TYPES = ['Games', 'Gift Cards', 'Software', 'AI Tools', 'Accounts', 'Subscriptions', 'Top-Up', 'Game Items']
 const STATUSES = ['active', 'draft', 'out-of-stock']
@@ -176,8 +177,8 @@ export function ProductsView() {
                       </td>
                       <td className="px-4 py-3"><Badge variant="outline" className="text-xs">{p.type}</Badge></td>
                       <td className="px-4 py-3">
-                        <p className="font-semibold">${p.price}</p>
-                        {p.comparePrice && <p className="text-xs text-muted-foreground line-through">${p.comparePrice}</p>}
+                        <p className="font-semibold">{formatPKR(p.price)}</p>
+                        {p.comparePrice && <p className="text-xs text-muted-foreground line-through">{formatPKR(p.comparePrice)}</p>}
                       </td>
                       <td className="px-4 py-3">
                         <span className={p.stock === 0 ? 'font-semibold text-red-500' : p.stock < 15 ? 'font-semibold text-amber-500' : 'font-medium'}>{p.stock}</span>

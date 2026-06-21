@@ -13,6 +13,7 @@ import {
 import { useState } from 'react'
 import { useNav } from '@/lib/nav-store'
 import { motion } from 'framer-motion'
+import { formatPKR, formatPKRCompact } from '@/lib/currency'
 
 type Dashboard = {
   stats: Record<string, number>
@@ -93,9 +94,9 @@ export function DashboardView() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard title="Total Revenue" value={stats.totalRevenue} prefix="$" icon={DollarSign} delta={deltas.totalRevenue} deltaLabel="vs last month" gradient="bg-gradient-to-br from-red-500 to-orange-500" delay={0} />
-            <StatCard title="Today's Revenue" value={stats.todaysRevenue} prefix="$" icon={TrendingUp} delta={deltas.todaysRevenue} deltaLabel="vs yesterday" gradient="bg-gradient-to-br from-orange-500 to-amber-500" delay={0.05} />
-            <StatCard title="Monthly Revenue" value={stats.monthlyRevenue} prefix="$" icon={DollarSign} delta={deltas.monthlyRevenue} deltaLabel="vs last month" gradient="bg-gradient-to-br from-blue-500 to-cyan-500" delay={0.1} />
+            <StatCard title="Total Revenue" value={stats.totalRevenue} prefix="Rs " icon={DollarSign} delta={deltas.totalRevenue} deltaLabel="vs last month" gradient="bg-gradient-to-br from-red-500 to-orange-500" delay={0} />
+            <StatCard title="Today's Revenue" value={stats.todaysRevenue} prefix="Rs " icon={TrendingUp} delta={deltas.todaysRevenue} deltaLabel="vs yesterday" gradient="bg-gradient-to-br from-orange-500 to-amber-500" delay={0.05} />
+            <StatCard title="Monthly Revenue" value={stats.monthlyRevenue} prefix="Rs " icon={DollarSign} delta={deltas.monthlyRevenue} deltaLabel="vs last month" gradient="bg-gradient-to-br from-blue-500 to-cyan-500" delay={0.1} />
             <StatCard title="Total Orders" value={stats.totalOrders} icon={ShoppingBag} delta={deltas.totalOrders} deltaLabel="vs last month" gradient="bg-gradient-to-br from-violet-500 to-purple-500" delay={0.15} />
             <StatCard title="Pending Orders" value={stats.pendingOrders} icon={Package} gradient="bg-gradient-to-br from-amber-500 to-orange-500" delay={0.2} />
             <StatCard title="Completed Orders" value={stats.completedOrders} icon={ShoppingBag} gradient="bg-gradient-to-br from-emerald-500 to-teal-500" delay={0.25} />
@@ -180,7 +181,7 @@ export function DashboardView() {
                       <p className="truncate text-sm font-medium">{p.name}</p>
                       <p className="text-xs text-muted-foreground">{p.type} · {p.salesCount} sales</p>
                     </div>
-                    <p className="text-sm font-semibold text-emerald-600">${p.price}</p>
+                    <p className="text-sm font-semibold text-emerald-600">{formatPKR(p.price)}</p>
                   </div>
                 )
               })}
@@ -242,7 +243,7 @@ export function DashboardView() {
                     <p className="truncate text-xs text-muted-foreground">{o.customerName}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold">${o.total}</p>
+                    <p className="text-sm font-bold">{formatPKR(o.total)}</p>
                     <StatusPill status={o.status} />
                   </div>
                 </div>

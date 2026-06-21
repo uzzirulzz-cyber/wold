@@ -18,6 +18,7 @@ import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useNav } from '@/lib/nav-store'
 import { motion } from 'framer-motion'
+import { formatPKR } from '@/lib/currency'
 
 type Payment = {
   id: string
@@ -118,9 +119,9 @@ export function PaymentsView() {
 
       {/* Stat row */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <MiniStat label="Total Processed" value={`$${totalProcessed.toLocaleString(undefined, { maximumFractionDigits: 0 })}`} icon={DollarSign} gradient="from-emerald-500 to-teal-500" delay={0} />
+        <MiniStat label="Total Processed" value={formatPKR(totalProcessed)} icon={DollarSign} gradient="from-emerald-500 to-teal-500" delay={0} />
         <MiniStat label="Successful" value={successCount} icon={CheckCircle2} gradient="from-blue-500 to-cyan-500" delay={0.05} />
-        <MiniStat label="Refunded" value={`$${refundedTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}`} icon={RotateCcw} gradient="from-orange-500 to-amber-500" delay={0.1} />
+        <MiniStat label="Refunded" value={formatPKR(refundedTotal)} icon={RotateCcw} gradient="from-orange-500 to-amber-500" delay={0.1} />
         <MiniStat label="Failed" value={failedCount} icon={XCircle} gradient="from-red-500 to-rose-500" delay={0.15} />
       </div>
 
@@ -216,7 +217,7 @@ export function PaymentsView() {
                         <td className="px-4 py-3 font-mono text-xs">{p.transactionId || '—'}</td>
                         <td className="px-4 py-3 font-semibold">{p.orderNumber}</td>
                         <td className="px-4 py-3"><GatewayBadge gateway={p.gateway} /></td>
-                        <td className="px-4 py-3 font-semibold">${p.amount.toFixed(2)} <span className="text-xs text-muted-foreground">{p.currency}</span></td>
+                        <td className="px-4 py-3 font-semibold">{formatPKR(p.amount, { decimals: true })} <span className="text-xs text-muted-foreground">{p.currency}</span></td>
                         <td className="px-4 py-3"><StatusPill status={p.status} /></td>
                         <td className="px-4 py-3 text-muted-foreground">{new Date(p.createdAt).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
                       </tr>
@@ -250,7 +251,7 @@ export function PaymentsView() {
                       <p className="text-xs text-muted-foreground">{REFUND_REASONS[i % REFUND_REASONS.length]}</p>
                     </div>
                     <GatewayBadge gateway={p.gateway} />
-                    <p className="text-sm font-semibold text-orange-600">-${p.amount.toFixed(2)}</p>
+                    <p className="text-sm font-semibold text-orange-600">-{formatPKR(p.amount, { decimals: true })}</p>
                     <StatusPill status={p.status} />
                     <span className="text-xs text-muted-foreground">{new Date(p.createdAt).toLocaleDateString()}</span>
                   </div>
@@ -299,7 +300,7 @@ export function PaymentsView() {
                     <p className="text-xs text-muted-foreground">{w.id} · {w.date}</p>
                   </div>
                   <GatewayBadge gateway={w.gateway} />
-                  <p className="text-sm font-bold">${w.amount.toFixed(2)}</p>
+                  <p className="text-sm font-bold">{formatPKR(w.amount, { decimals: true })}</p>
                   <StatusPill status={w.status} />
                   <div className="flex gap-2">
                     <Button size="sm" className="h-8 pb-gradient-brand" onClick={() => handleWithdrawal(w.id, 'approve')}>
@@ -361,9 +362,9 @@ function GatewayBadge({ gateway }: { gateway: string }) {
 
 function TaxSettingsCard() {
   const [taxRate, setTaxRate] = useState('7.5')
-  const [currency, setCurrency] = useState('USD')
+  const [currency, setCurrency] = useState('PKR')
   const [inclusive, setInclusive] = useState(true)
-  const [region, setRegion] = useState('global')
+  const [region, setRegion] = useState('pk')
 
   const save = () => {
     if (!taxRate || isNaN(Number(taxRate))) { toast.error('Enter a valid tax rate'); return }
@@ -393,10 +394,10 @@ function TaxSettingsCard() {
           <Select value={currency} onValueChange={setCurrency}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
+              <SelectItem value="PKR">PKR — Pakistani Rupee</SelectItem>
               <SelectItem value="USD">USD — US Dollar</SelectItem>
               <SelectItem value="EUR">EUR — Euro</SelectItem>
               <SelectItem value="GBP">GBP — British Pound</SelectItem>
-              <SelectItem value="PKR">PKR — Pakistani Rupee</SelectItem>
               <SelectItem value="AED">AED — UAE Dirham</SelectItem>
             </SelectContent>
           </Select>
@@ -406,10 +407,10 @@ function TaxSettingsCard() {
           <Select value={region} onValueChange={setRegion}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
+              <SelectItem value="pk">Pakistan</SelectItem>
               <SelectItem value="global">Global (default)</SelectItem>
               <SelectItem value="us">United States</SelectItem>
               <SelectItem value="eu">European Union</SelectItem>
-              <SelectItem value="pk">Pakistan</SelectItem>
               <SelectItem value="ae">UAE</SelectItem>
             </SelectContent>
           </Select>
@@ -434,7 +435,7 @@ function TaxSettingsCard() {
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-border p-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground"><TrendingUp className="h-3.5 w-3.5" /> Tax collected (MTD)</div>
-          <p className="mt-1 text-lg font-bold pb-count">$3,420.50</p>
+          <p className="mt-1 text-lg font-bold pb-count">Rs 3,420.50</p>
         </div>
         <div className="rounded-xl border border-border p-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground"><DollarSign className="h-3.5 w-3.5" /> Avg. effective rate</div>
