@@ -1,5 +1,8 @@
 # 🚀 Deploying Playbeat.Digital to Vercel
 
+> **🪟 On Windows?** See **[DEPLOY-WINDOWS.md](./DEPLOY-WINDOWS.md)** instead — it's a no-command-line guide using GitHub Desktop. The Vercel build now auto-creates tables and seeds data, so you don't need to run any local database commands.
+
+
 This guide takes you from this sandbox app to a live, HTTPS-secured site at `playbeat.digital` (or your `*.vercel.app` preview URL) in about **15 minutes**.
 
 ---

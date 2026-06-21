@@ -104,6 +104,13 @@ const roles = ['Super Admin', 'Admin', 'Manager', 'Support', 'Content Editor', '
 async function main() {
   console.log('🌱 Seeding Playbeat.Digital database...')
 
+  // Idempotent: skip if database already has data (safe for production rebuilds)
+  const existing = await db.product.count()
+  if (existing > 0) {
+    console.log(`ℹ️  Database already has ${existing} products — skipping seed.`)
+    return
+  }
+
   // Categories
   await db.category.deleteMany()
   for (const c of categories) {

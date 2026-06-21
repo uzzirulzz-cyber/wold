@@ -271,3 +271,22 @@ Work Log:
 Stage Summary:
 - Project is now Vercel-deploy-ready. User runs `bun scripts/switch-db.sh prod` → `db:push` → `db:seed` → `git push` → import on Vercel with DATABASE_URL env var → live.
 - Sandbox remains on SQLite and fully functional.
+
+---
+Task ID: 12
+Agent: Main (orchestrator)
+Task: Simplify Vercel deployment for non-technical Windows user (auto-seed in build, no local tools needed)
+
+Work Log:
+- Added tsx devDependency for running TS seed on Vercel build (works with node, no bun needed).
+- Made prisma/seed.ts idempotent: checks db.product.count() first, skips if data exists (safe for production rebuilds — won't wipe user data). Verified: running again shows "skipping seed".
+- Added "prisma": { "seed": "tsx prisma/seed.ts" } config to package.json so `prisma db seed` works (official Prisma approach).
+- Updated vercel.json buildCommand to: cp schema.prod.prisma → schema.prisma && prisma generate && prisma db push --accept-data-loss && prisma db seed && next build. This auto-swaps to Postgres, creates tables, AND seeds data during the Vercel build — user doesn't run any local DB commands.
+- Verified `npx tsx prisma/seed.ts` works (this is what Vercel runs).
+- Created DEPLOY-WINDOWS.md: no-command-line guide for Windows users. Fixes the 3 errors the user hit (bun not recognized, git not recognized, access denied in system folder). Uses GitHub Desktop GUI app instead of git CLI. No bun/Node.js install needed locally. The Vercel build handles schema swap + table creation + seeding automatically.
+- Updated DEPLOY.md to point Windows users to the new guide.
+- Lint clean. Dev server healthy.
+
+Stage Summary:
+- Deployment is now fully automated: user downloads ZIP → publishes to GitHub via GitHub Desktop → imports to Vercel → pastes DATABASE_URL → Deploy. Vercel build does the rest (schema swap, table creation, seeding).
+- User needs ZERO local tools except GitHub Desktop (GUI). No bun, no Node.js, no command line, no database commands.
