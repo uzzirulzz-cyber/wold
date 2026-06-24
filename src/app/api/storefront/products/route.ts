@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { Prisma } from '@prisma/client'
 
 // Public storefront API — list products
-// Uses raw SQL to bypass Prisma client cache issues on Vercel
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const type = searchParams.get('type') || ''
@@ -12,51 +10,59 @@ export async function GET(req: NextRequest) {
   const sort = searchParams.get('sort') || 'popular'
 
   try {
-    // Build SQL query dynamically
-    let whereClause = `WHERE status = 'active'`
-    const params: any[] = []
-
-    if (type) {
-      params.push(type)
-      whereClause += ` AND type = $${params.length}`
-    }
-    if (filter === 'featured') {
-      whereClause += ` AND featured = true`
-    }
-    if (filter === 'trending') {
-      whereClause += ` AND trending = true`
-    }
+    // Use Prisma client with try-catch (safeFind pattern)
+    const where: any = { status: 'active' }
+    if (type) where.type = type
+    if (filter === 'featured') where.featured = true
+    if (filter === 'trending') where.trending = true
     if (search) {
-      params.push(`%${search}%`)
-      whereClause += ` AND (name ILIKE $${params.length} OR brand ILIKE $${params.length} OR category ILIKE $${params.length})`
+      where.OR = [
+        { name: { contains: search } },
+        { brand: { contains: search } },
+        { category: { contains: search } },
+      ]
     }
 
-    let orderClause = `ORDER BY "salesCount" DESC`
-    if (sort === 'price-low') orderClause = `ORDER BY price ASC`
-    else if (sort === 'price-high') orderClause = `ORDER BY price DESC`
-    else if (sort === 'newest') orderClause = `ORDER BY "createdAt" DESC`
-    else if (sort === 'rating') orderClause = `ORDER BY rating DESC`
-
-    const sql = `SELECT * FROM "Product" ${whereClause} ${orderClause} LIMIT 60`
+    let orderBy: any = { salesCount: 'desc' }
+    if (sort === 'price-low') orderBy = { price: 'asc' }
+    else if (sort === 'price-high') orderBy = { price: 'desc' }
+    else if (sort === 'newest') orderBy = { createdAt: 'desc' }
+    else if (sort === 'rating') orderBy = { rating: 'desc' }
 
     let products: any[] = []
     try {
-      products = await db.$queryRaw(Prisma.sql([sql], ...params)) as any[]
-    } catch {
-      // Fallback to Prisma client
-      const where: any = { status: 'active' }
-      if (type) where.type = type
-      if (filter === 'featured') where.featured = true
-      if (filter === 'trending') where.trending = true
-      if (search) {
-        where.OR = [{ name: { contains: search } }, { brand: { contains: search } }, { category: { contains: search } }]
-      }
-      let orderBy: any = { salesCount: 'desc' }
-      if (sort === 'price-low') orderBy = { price: 'asc' }
-      else if (sort === 'price-high') orderBy = { price: 'desc' }
-      else if (sort === 'newest') orderBy = { createdAt: 'desc' }
-      else if (sort === 'rating') orderBy = { rating: 'desc' }
       products = await db.product.findMany({ where, orderBy, take: 60 })
+    } catch (e) {
+      console.error('[storefront.products] Prisma error, trying raw SQL:', e)
+      // Fallback: raw SQL without Prisma.sql (simpler approach)
+      try {
+        let sql = `SELECT * FROM "Product" WHERE status = 'active'`
+        const params: any[] = []
+        let paramIdx = 1
+
+        if (type) { params.push(type); sql += ` AND type = $${paramIdx++}` }
+        if (filter === 'featured') sql += ` AND featured = true`
+        if (filter === 'trending') sql += ` AND trending = true`
+        if (search) {
+          params.push(`%${search}%`); sql += ` AND (name ILIKE $${paramIdx++} OR brand ILIKE $${paramIdx++} OR category ILIKE $${paramIdx++})`
+          // Fix param indices for 3 ILIKE clauses
+          params.push(`%${search}%`); params.push(`%${search}%`)
+        }
+
+        if (sort === 'price-low') sql += ` ORDER BY price ASC`
+        else if (sort === 'price-high') sql += ` ORDER BY price DESC`
+        else if (sort === 'newest') sql += ` ORDER BY "createdAt" DESC`
+        else if (sort === 'rating') sql += ` ORDER BY rating DESC`
+        else sql += ` ORDER BY "salesCount" DESC`
+
+        sql += ` LIMIT 60`
+
+        // Use $queryRawUnsafe for maximum compatibility
+        products = await db.$queryRawUnsafe(sql, ...params) as any[]
+      } catch (e2) {
+        console.error('[storefront.products] Raw SQL also failed:', e2)
+        products = []
+      }
     }
 
     return NextResponse.json({ products })
