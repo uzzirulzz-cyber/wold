@@ -83,6 +83,48 @@ function slugify(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
+// Real product images — official brand/game images
+const productImages: Record<string, string[]> = {
+  'Cyberpunk 2077 (PC)': ['https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg'],
+  'Elden Ring (PC)': ['https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg'],
+  'Call of Duty: MW3 (PC)': ['https://cdn.cloudflare.steamstatic.com/steam/apps/1938090/header.jpg'],
+  'Red Dead Redemption 2 (PC)': ['https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg'],
+  'God of War (PC)': ['https://cdn.cloudflare.steamstatic.com/steam/apps/1593500/header.jpg'],
+  'Steam Gift Card $50': ['https://store.steampowered.com/images/giftcards/steamcard_front_01.png'],
+  'Steam Gift Card $100': ['https://store.steampowered.com/images/giftcards/steamcard_front_01.png'],
+  'Google Play $25': ['https://play.google.com/static/images/giftcards/giftcard_01.png'],
+  'Apple Gift Card $50': ['https://www.apple.com/newsroom/images/product/gift-card/Apple-Gift-Card-hero.jpg'],
+  'PlayStation $75': ['https://gmedia.playstation.com/is/image/SIEPDC/psn-card-icon'],
+  'Kaspersky Total Security 1Y': ['https://cdn.kaspersky.com/b2c/kts25_box_en.png'],
+  'Microsoft Office 2021 Pro': ['https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RE4CjIc'],
+  'NordVPN 2Y Subscription': ['https://nordvpn.com/wp-content/uploads/nordvpn-logo.png'],
+  'Adobe Photoshop 2024': ['https://www.adobe.com/content/dam/cc/icons/photoshop.svg'],
+  'Windows 11 Pro Key': ['https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RWE6hh'],
+  'ChatGPT Plus 1 Month': ['https://play-lh.googleusercontent.com/n77ZjA1d__Q0NzxnL8k2K7Zq3Bw6z9v7Z3vJ6gW3O0K7vZ2nK7Zq3Bw6/photo.jpg'],
+  'Midjourney Standard 1M': ['https://midjourney.com/apple-touch-icon.png'],
+  'Claude Pro 1 Month': ['https://claude.ai/apple-touch-icon.png'],
+  'Grammarly Premium 1Y': ['https://www.grammarly.com/img/grammarly-logo.svg'],
+  'Perplexity Pro 1M': ['https://www.perplexity.ai/favicon.svg'],
+  'Netflix Premium 4K 1M': ['https://assets.nflxext.com/us/ffe/siteui/common/svg/nflxlogo.svg'],
+  'YouTube Premium 1M': ['https://www.youtube.com/img/desktop/yt_1200.png'],
+  'Spotify Premium 1M': ['https://accounts.spotify.com/v1/desktop/img/spotify_logo.png'],
+  'Disney+ Premium 1M': ['https://cnbl-cdn.bamgrid.com/assets/common/favicon.ico'],
+  'Crunchyroll Mega 1M': ['https://www.crunchyroll.com/img/logo/cr_logo.png'],
+  'Netflix 1 Year': ['https://assets.nflxext.com/us/ffe/siteui/common/svg/nflxlogo.svg'],
+  'Amazon Prime 1Y': ['https://m.media-amazon.com/images/G/01/digital/video/acquisition/amazon_video_logo.svg'],
+  'HBO Max 1Y': ['https://www.max.com/img/max-logo.svg'],
+  'Spotify Family 1Y': ['https://accounts.spotify.com/v1/desktop/img/spotify_logo.png'],
+  'PUBG Mobile 660 UC': ['https://webcdn.pubg.com/pubg-logo.png'],
+  'Free Fire 1080 Diamonds': ['https://ff.garena.com/img/ff-logo.png'],
+  'Genshin Impact 980 Crystals': ['https://genshin.hoyoverse.com/img/logo.png'],
+  'Mobile Legends 565 Diamonds': ['https://www.mobilelegends.com/images/logo.png'],
+  'Valorant 1000 Points': ['https://playvalorant.com/static/valorant-logo.png'],
+  'CS:GO AK-47 Redline': ['https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpot7HxfDhjxszJemkV09-5lpKKqPv9NLPFqD8B7JLUoiyr2yoD8tlCt_BcYazqgc4XpAVAd1mF-Ae-xu_-0JS977OgnHkz7HUXglCLmhAgbb-I8bBLzJw/360fx360f.png'],
+  'Fortnite 2500 V-Bucks': ['https://cdn2.unrealengine.com/fn-logo.png'],
+  'Roblox 4000 Robux': ['https://images.rbxcdn.com/roblox-logo.png'],
+  'Diablo IV Unique Set': ['https://blz-contentstack-images.akamaized.net/v3/assets/blt9ed2bb6d7b7b15f0/d4-logo.png'],
+}
+
 function rand(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
@@ -163,15 +205,8 @@ async function main() {
           status: Math.random() > 0.15 ? 'active' : Math.random() > 0.5 ? 'draft' : 'out-of-stock',
           featured: Math.random() > 0.7,
           trending: Math.random() > 0.75,
-          images: JSON.stringify([
-            `https://picsum.photos/seed/${slugify(s.name)}1/600/600`,
-            `https://picsum.photos/seed/${slugify(s.name)}2/600/600`,
-          ]),
-          gallery: JSON.stringify([
-            `https://picsum.photos/seed/${slugify(s.name)}g1/800/600`,
-            `https://picsum.photos/seed/${slugify(s.name)}g2/800/600`,
-            `https://picsum.photos/seed/${slugify(s.name)}g3/800/600`,
-          ]),
+          images: JSON.stringify(productImages[s.name] || [`https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg`]),
+          gallery: JSON.stringify(productImages[s.name] || [`https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg`]),
           videoUrl: Math.random() > 0.6 ? 'https://www.youtube.com/embed/dQw4w9WgXcQ' : null,
           tags: JSON.stringify([type, s.brand, 'digital']),
           seoTitle: s.name + ' - Playbeat.Digital',
