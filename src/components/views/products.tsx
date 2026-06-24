@@ -15,9 +15,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import {
-  Package, Plus, Search, Filter, Download, Upload, MoreHorizontal, Pencil, Trash2, Star, Flame, Eye, Copy, Tag, Key, FileImage,
+  Package, Plus, Search, Filter, Download, Upload, MoreHorizontal, Pencil, Trash2, Star, Flame, Eye, Copy, Tag, Key, FileImage, X, ImageIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { toast } from 'sonner'
 import { formatPKR } from '@/lib/currency'
 
@@ -257,6 +257,9 @@ function ProductForm({ initial, onSubmit, loading }: { initial: Product | null; 
     category: initial?.category || '',
     brand: initial?.brand || 'Playbeat',
     price: initial?.price ?? '',
+    price3m: (initial as any)?.price3m ?? '',
+    price6m: (initial as any)?.price6m ?? '',
+    price1y: (initial as any)?.price1y ?? '',
     comparePrice: initial?.comparePrice ?? '',
     stock: initial?.stock ?? 0,
     sku: initial?.sku || '',
@@ -278,6 +281,9 @@ function ProductForm({ initial, onSubmit, loading }: { initial: Product | null; 
     onSubmit({
       ...form,
       price: Number(form.price),
+      price3m: Number(form.price3m) || 0,
+      price6m: Number(form.price6m) || 0,
+      price1y: Number(form.price1y) || 0,
       comparePrice: form.comparePrice ? Number(form.comparePrice) : null,
       stock: Number(form.stock),
       tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
@@ -313,8 +319,20 @@ function ProductForm({ initial, onSubmit, loading }: { initial: Product | null; 
           <Input value={form.sku} onChange={(e) => set('sku', e.target.value)} placeholder="Auto-generated if empty" />
         </div>
         <div className="space-y-1.5">
-          <Label>Price (USD) *</Label>
+          <Label>Price — 1 Month (PKR) *</Label>
           <Input type="number" step="0.01" value={form.price} onChange={(e) => set('price', e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Price — 3 Months</Label>
+          <Input type="number" step="0.01" value={form.price3m} onChange={(e) => set('price3m', e.target.value)} placeholder="0 = not offered" />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Price — 6 Months</Label>
+          <Input type="number" step="0.01" value={form.price6m} onChange={(e) => set('price6m', e.target.value)} placeholder="0 = not offered" />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Price — 1 Year</Label>
+          <Input type="number" step="0.01" value={form.price1y} onChange={(e) => set('price1y', e.target.value)} placeholder="0 = not offered" />
         </div>
         <div className="space-y-1.5">
           <Label>Compare-at Price</Label>
@@ -338,10 +356,11 @@ function ProductForm({ initial, onSubmit, loading }: { initial: Product | null; 
         <Textarea rows={3} value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="Product description shown to customers..." />
       </div>
 
-      <div className="space-y-1.5">
-        <Label>Image URLs (one per line)</Label>
-        <Textarea rows={3} value={form.images} onChange={(e) => set('images', e.target.value)} placeholder="https://..." />
-      </div>
+      {/* Product Image Upload */}
+      <ProductImageUploader
+        imagesStr={form.images}
+        onChange={(v) => set('images', v)}
+      />
 
       <div className="space-y-1.5">
         <Label>Tags (comma separated)</Label>
@@ -383,6 +402,97 @@ function ProductForm({ initial, onSubmit, loading }: { initial: Product | null; 
         <Button variant="outline" onClick={() => {}}>Cancel</Button>
         <Button className="pb-gradient-brand" onClick={submit} disabled={loading}>{loading ? 'Saving...' : initial ? 'Save Changes' : 'Create Product'}</Button>
       </DialogFooter>
+    </div>
+  )
+}
+
+/* ---------- Product Image Uploader ---------- */
+function ProductImageUploader({ imagesStr, onChange }: { imagesStr: string; onChange: (v: string) => void }) {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const images = imagesStr.split('\n').map((s) => s.trim()).filter(Boolean)
+
+  const handleFile = (file: File) => {
+    if (!file.type.startsWith('image/')) { toast.error('Please select an image file'); return }
+    if (file.size > 3 * 1024 * 1024) { toast.error('Image too large. Max 3 MB.'); return }
+    const reader = new FileReader()
+    reader.onload = () => {
+      const dataUrl = reader.result as string
+      const updated = [...images, dataUrl].join('\n')
+      onChange(updated)
+      toast.success('Image uploaded')
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const removeImage = (idx: number) => {
+    const updated = images.filter((_, i) => i !== idx).join('\n')
+    onChange(updated)
+  }
+
+  return (
+    <div className="space-y-2">
+      <Label>Product Images</Label>
+
+      {/* Preview grid */}
+      {images.length > 0 && (
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {images.map((img, i) => (
+            <div key={i} className="group relative aspect-square overflow-hidden rounded-lg border border-border">
+              <img src={img} alt={`Product ${i + 1}`} className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => removeImage(i)}
+                className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition group-hover:opacity-100"
+              >
+                <X className="h-3 w-3" />
+              </button>
+              <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-[9px] text-white">
+                {i === 0 ? 'Main' : `Img ${i + 1}`}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Upload + URL */}
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border p-4 text-center transition hover:border-primary/40 hover:bg-accent/30"
+        >
+          <Upload className="h-5 w-5 text-muted-foreground" />
+          <span className="text-xs font-medium">Upload Image</span>
+          <span className="text-[10px] text-muted-foreground">PNG/JPG, max 3MB</span>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = '' }}
+          />
+        </button>
+        <div className="flex flex-1 gap-2">
+          <Input
+            placeholder="Or paste image URL..."
+            className="text-xs"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                const val = (e.target as HTMLInputElement).value.trim()
+                if (val) {
+                  onChange([...images, val].join('\n'))
+                  ;(e.target as HTMLInputElement).value = ''
+                  toast.success('Image URL added')
+                }
+              }
+            }}
+          />
+        </div>
+      </div>
+      {images.length === 0 && (
+        <p className="text-[10px] text-muted-foreground">First image will be used as the main product image. Upload or paste URLs.</p>
+      )}
     </div>
   )
 }

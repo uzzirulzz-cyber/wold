@@ -4,7 +4,7 @@ import { useNav, type ViewKey } from '@/lib/nav-store'
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@/components/ui/command'
 import {
   LayoutDashboard, Package, LayoutTemplate, ShoppingCart, Users, CreditCard, Boxes, Megaphone,
-  BarChart3, ShieldCheck, Settings, UserCog, Gamepad2, Gift, Bot, Film, Cloud, Coins,
+  BarChart3, ShieldCheck, Settings, UserCog, Gamepad2, Gift, Bot, Film, Cloud, Coins, MessageCircle,
 } from 'lucide-react'
 
 const NAV: { key: ViewKey; label: string; icon: any; desc: string }[] = [
@@ -16,6 +16,7 @@ const NAV: { key: ViewKey; label: string; icon: any; desc: string }[] = [
   { key: 'payments', label: 'Payments', icon: CreditCard, desc: 'Gateways & transactions' },
   { key: 'inventory', label: 'Inventory', icon: Boxes, desc: 'Stock & license keys' },
   { key: 'marketing', label: 'Marketing', icon: Megaphone, desc: 'Coupons, campaigns & loyalty' },
+  { key: 'social', label: 'Social Media', icon: MessageCircle, desc: 'Facebook, Instagram, TikTok, WhatsApp' },
   { key: 'reports', label: 'Reports', icon: BarChart3, desc: 'Revenue & sales reports' },
   { key: 'users', label: 'User Roles', icon: UserCog, desc: 'Role-based permissions' },
   { key: 'security', label: 'Security', icon: ShieldCheck, desc: 'Audit logs & sessions' },

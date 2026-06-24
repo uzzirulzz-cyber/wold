@@ -104,10 +104,30 @@ const roles = ['Super Admin', 'Admin', 'Manager', 'Support', 'Content Editor', '
 async function main() {
   console.log('🌱 Seeding Playbeat.Digital database...')
 
-  // Idempotent: skip if database already has data (safe for production rebuilds)
-  const existing = await db.product.count()
-  if (existing > 0) {
-    console.log(`ℹ️  Database already has ${existing} products — skipping seed.`)
+  // ALWAYS ensure the 3 real admin users exist with passwords (even if data already exists)
+  const adminHash = (pw: string) => Buffer.from(pw + '|playbeat-admin-salt').toString('base64')
+  const defaultPw = adminHash('adminadmin')
+  const realAdmins: [string, string, string][] = [
+    ['MUHAMMAD UZAIR', 'crdbixx@gmail.com', 'Super Admin'],
+    ['MAHBUBA UZAIR', 'mahbubauzair@gmail.com', 'Admin'],
+    ['QAZI SHAKEEL', 'aqazishakeel@gmail.com', 'Finance'],
+  ]
+  for (const [name, email, role] of realAdmins) {
+    const existing = await db.adminUser.findUnique({ where: { email } })
+    if (existing) {
+      await db.adminUser.update({ where: { email }, data: { name, role, password: defaultPw, status: 'active' } })
+      console.log(`  ↳ Updated admin: ${name} (${role})`)
+    } else {
+      await db.adminUser.create({ data: { name, email, role, password: defaultPw, status: 'active', avatar: `https://i.pravatar.cc/150?u=${email}`, twoFA: false } })
+      console.log(`  ↳ Created admin: ${name} (${role})`)
+    }
+  }
+
+  // Idempotent: skip the rest if database already has demo data (safe for production rebuilds)
+  const productCount = await db.product.count()
+  if (productCount > 0) {
+    console.log(`ℹ️  Database already has ${productCount} products — skipping demo data seed.`)
+    console.log('✅ Admin users ensured. Done.')
     return
   }
 
@@ -134,6 +154,9 @@ async function main() {
           type,
           brand: s.brand,
           price: pkr(s.price),
+          price3m: pkr(s.price * 2.7),
+          price6m: pkr(s.price * 5.0),
+          price1y: pkr(s.price * 9.0),
           comparePrice: s.compare ? pkr(s.compare) : null,
           stock: rand(0, 200),
           sku: 'PB-' + type.slice(0, 3).toUpperCase() + '-' + String(1000 + productIdx),
@@ -157,6 +180,7 @@ async function main() {
           reviewCount: rand(0, 320),
           salesCount: rand(20, 1800),
           hasLicenseKeys: ['Software', 'AI Tools', 'Accounts', 'Gift Cards'].includes(type),
+          purchaseCost: Math.round(s.price * 0.6 * 280 / 10) * 10, // ~60% of PKR selling price
         },
       })
     }
@@ -364,7 +388,11 @@ async function main() {
 
   // Admin users
   await db.adminUser.deleteMany()
-  const adminNames = [
+  const demoPw = adminHash('adminadmin')
+  const adminNames: [string, string, string, string?][] = [
+    ['MUHAMMAD UZAIR', 'crdbixx@gmail.com', 'Super Admin', demoPw],
+    ['MAHBUBA UZAIR', 'mahbubauzair@gmail.com', 'Admin', demoPw],
+    ['QAZI SHAKEEL', 'aqazishakeel@gmail.com', 'Finance', demoPw],
     ['Daniyal Sheikh', 'daniyal@playbeat.digital', 'Super Admin'],
     ['Sara Khan', 'sara@playbeat.digital', 'Admin'],
     ['Omar Ahmed', 'omar@playbeat.digital', 'Manager'],
@@ -373,10 +401,10 @@ async function main() {
     ['Nida Javed', 'nida@playbeat.digital', 'Finance'],
     ['Usman Akram', 'usman@playbeat.digital', 'Marketing'],
   ]
-  for (const [name, email, role] of adminNames) {
+  for (const [name, email, role, password] of adminNames) {
     await db.adminUser.create({
       data: {
-        name, email, role,
+        name, email, role, password,
         status: 'active',
         avatar: `https://i.pravatar.cc/150?u=${email}`,
         lastLogin: new Date(Date.now() - rand(0, 48) * 3600000),
@@ -472,9 +500,66 @@ async function main() {
     'smtp.host': 'smtp.gmail.com',
     'smtp.port': '587',
     'smtp.user': 'noreply@playbeat.digital',
+    // Bank Alfalah Payment Gateway credentials
+    'bafl.testMode': 'true',
+    'bafl.sandboxUrl': 'https://sandbox.bankalfalah.com/HS',
+    'bafl.prodUrl': 'https://payments.bankalfalah.com/HS',
+    'bafl.channelId': '1002',
+    'bafl.merchantId': '0',
+    'bafl.currency': 'PKR',
+    'bafl.merchantUsername': 'playbeatdigital',
+    'bafl.merchantPassword': 'Uztk2244$',
   }
+
+  // Default homepage config (so live site has sections immediately)
+  const homepageSections = [
+    { id: 'sec-1', type: 'announcement', label: 'Announcement Bar', icon: 'announcement', gradient: 'from-emerald-500 to-cyan-500', visible: true, title: '🎉 Free delivery on orders over Rs 5,000 — Limited time only!', subtitle: '', buttonText: '', bgColor: '', imageUrl: '', productCount: 0, items: [] },
+    { id: 'sec-2', type: 'navigation', label: 'Navigation', icon: 'navigation', gradient: 'from-cyan-500 to-blue-500', visible: true, title: 'Main Menu', subtitle: '', buttonText: '', bgColor: '', imageUrl: '', productCount: 0, items: [] },
+    { id: 'sec-3', type: 'hero', label: 'Hero Banner', icon: 'hero', gradient: 'from-red-500 to-orange-500', visible: true, title: 'Mega Gaming Sale', subtitle: 'Up to 60% off top game keys & software', buttonText: 'Shop Now', bgColor: '#ef4444', imageUrl: '', productCount: 0, items: [] },
+    { id: 'sec-4', type: 'featured', label: 'Featured Products', icon: 'featured', gradient: 'from-orange-500 to-amber-500', visible: true, title: 'Featured', subtitle: '', buttonText: '', bgColor: '', imageUrl: '', productCount: 8, items: [] },
+    { id: 'sec-5', type: 'trending', label: 'Trending', icon: 'trending', gradient: 'from-red-500 to-rose-500', visible: true, title: 'Trending Now', subtitle: '', buttonText: '', bgColor: '', imageUrl: '', productCount: 6, items: [] },
+    { id: 'sec-6', type: 'categories', label: 'Categories', icon: 'categories', gradient: 'from-blue-500 to-indigo-500', visible: true, title: 'Shop by Category', subtitle: '', buttonText: '', bgColor: '', imageUrl: '', productCount: 0, items: [] },
+    { id: 'sec-7', type: 'faq', label: 'FAQ', icon: 'faq', gradient: 'from-slate-500 to-slate-700', visible: true, title: 'Frequently Asked Questions', subtitle: '', buttonText: '', bgColor: '', imageUrl: '', productCount: 0, items: [{ q: 'How do I receive my key?', a: 'Keys are emailed instantly after payment.' }, { q: 'Are keys legitimate?', a: 'Yes — all keys are sourced from authorized distributors.' }] },
+    { id: 'sec-8', type: 'footer', label: 'Footer', icon: 'footer', gradient: 'from-slate-600 to-slate-800', visible: true, title: 'Playbeat.Digital', subtitle: '', buttonText: '', bgColor: '', imageUrl: '', productCount: 0, items: [] },
+  ]
+  settings['homepage.sections'] = JSON.stringify(homepageSections)
+  settings['homepage.publishedAt'] = new Date().toISOString()
+
+  // Default role permissions matrix
+  const rolePerms: any = {}
+  const permModules = ['Dashboard', 'Products', 'Orders', 'Customers', 'Payments', 'Inventory', 'Marketing', 'Reports', 'Users', 'Security', 'Settings']
+  const permRoles = ['Super Admin', 'Admin', 'Manager', 'Support', 'Content Editor', 'Finance', 'Marketing']
+  for (const role of permRoles) {
+    rolePerms[role] = {}
+    for (const m of permModules) {
+      if (role === 'Super Admin') rolePerms[role][m] = { view: true, edit: true, delete: true }
+      else if (role === 'Admin') rolePerms[role][m] = { view: true, edit: true, delete: m !== 'Security' && m !== 'Users' }
+      else if (role === 'Manager') rolePerms[role][m] = { view: true, edit: ['Products', 'Orders', 'Customers', 'Marketing', 'Inventory'].includes(m), delete: ['Orders', 'Customers', 'Products'].includes(m) }
+      else if (role === 'Support') rolePerms[role][m] = { view: ['Dashboard', 'Orders', 'Customers', 'Reports'].includes(m), edit: ['Orders', 'Customers'].includes(m), delete: false }
+      else if (role === 'Content Editor') rolePerms[role][m] = { view: ['Dashboard', 'Products', 'Orders', 'Reports'].includes(m), edit: ['Products', 'Marketing'].includes(m), delete: ['Products'].includes(m) }
+      else if (role === 'Finance') rolePerms[role][m] = { view: ['Dashboard', 'Orders', 'Payments', 'Reports', 'Customers'].includes(m), edit: ['Payments', 'Orders'].includes(m), delete: false }
+      else if (role === 'Marketing') rolePerms[role][m] = { view: ['Dashboard', 'Products', 'Marketing', 'Reports', 'Customers'].includes(m), edit: ['Marketing', 'Products'].includes(m), delete: ['Marketing'].includes(m) }
+    }
+  }
+  settings['roles.permissions'] = JSON.stringify(rolePerms)
+
   for (const [k, v] of Object.entries(settings)) {
     await db.setting.create({ data: { id: k, value: v } })
+  }
+
+  // Expenses (monthly recurring + one-time)
+  await db.expense.deleteMany()
+  const expenses = [
+    { category: 'Rent', description: 'Office rent — monthly', amount: 80000, recurring: 'monthly' },
+    { category: 'Salary', description: 'Staff salaries — 3 employees', amount: 250000, recurring: 'monthly' },
+    { category: 'Bills', description: 'Electricity & utilities', amount: 15000, recurring: 'monthly' },
+    { category: 'Bills', description: 'Internet & hosting', amount: 8000, recurring: 'monthly' },
+    { category: 'Marketing', description: 'Facebook & Instagram ads', amount: 20000, recurring: 'monthly' },
+    { category: 'Bills', description: 'Neon database subscription', amount: 0, recurring: 'monthly' },
+    { category: 'Other', description: 'Software licenses & tools', amount: 12000, recurring: 'monthly' },
+  ]
+  for (const e of expenses) {
+    await db.expense.create({ data: { ...e, date: new Date() } })
   }
 
   console.log('✅ Seed complete!')

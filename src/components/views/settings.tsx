@@ -15,14 +15,16 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { useTheme } from 'next-themes'
 import {
   Settings, Save, Store, Image as ImageIcon, Mail, MessageSquare, KeyRound, CreditCard, Palette, Wrench, Globe, Eye, EyeOff,
-  Copy, RefreshCw, Plus, Check, Sun, Moon, Laptop, RotateCcw, Send, Smartphone, AlertTriangle,
+  Copy, RefreshCw, Plus, Check, Sun, Moon, Laptop, RotateCcw, Send, Smartphone, AlertTriangle, UserCircle, Camera, Upload, Link2, X,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 type SettingsMap = Record<string, string>
 
 const SECTIONS = [
+  { key: 'profile', label: 'My Profile', icon: UserCircle },
   { key: 'general', label: 'General', icon: Store },
   { key: 'branding', label: 'Branding', icon: ImageIcon },
   { key: 'smtp', label: 'SMTP', icon: Mail },
@@ -32,6 +34,7 @@ const SECTIONS = [
   { key: 'theme', label: 'Theme', icon: Palette },
   { key: 'maintenance', label: 'Maintenance', icon: Wrench },
   { key: 'region', label: 'Language & Region', icon: Globe },
+  { key: 'data', label: 'Data Management', icon: RotateCcw },
 ] as const
 
 type SectionKey = typeof SECTIONS[number]['key']
@@ -83,7 +86,7 @@ export function SettingsView() {
     queryKey: ['settings'],
     queryFn: () => fetch('/api/settings').then((r) => r.json()),
   })
-  const [section, setSection] = useState<SectionKey>('general')
+  const [section, setSection] = useState<SectionKey>('profile')
   // Overrides track only the fields the user has explicitly changed in this session.
   const [overrides, setOverrides] = useState<SettingsMap>({})
 
@@ -154,6 +157,7 @@ export function SettingsView() {
             </GlassCard>
           ) : (
             <GlassCard className="p-5">
+              {section === 'profile' && <MyProfileSection />}
               {section === 'general' && <GeneralSection get={get} set={set} />}
               {section === 'branding' && <BrandingSection get={get} set={set} />}
               {section === 'smtp' && <SmtpSection get={get} set={set} />}
@@ -163,6 +167,7 @@ export function SettingsView() {
               {section === 'theme' && <ThemeSection get={get} set={set} />}
               {section === 'maintenance' && <MaintenanceSection get={get} set={set} />}
               {section === 'region' && <RegionSection get={get} set={set} />}
+              {section === 'data' && <DataManagementSection />}
 
               <Separator className="my-5" />
               <div className="flex items-center justify-between">
@@ -186,6 +191,211 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
       <Label className="text-xs font-medium">{label}</Label>
       {children}
       {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+    </div>
+  )
+}
+
+/* ---------- My Profile (current logged-in admin) ---------- */
+function MyProfileSection() {
+  const qc = useQueryClient()
+  const { data, isLoading } = useQuery<{ user: { id: string; name: string; email: string; role: string; avatar: string | null; twoFA: boolean; lastLogin: string | null; createdAt: string } }>({
+    queryKey: ['admin-me'],
+    queryFn: () => fetch('/api/admin-auth/me').then((r) => r.json()),
+  })
+  const me = data?.user
+
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [avatar, setAvatar] = useState('')
+  const [loaded, setLoaded] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [picTab, setPicTab] = useState<'upload' | 'url'>('upload')
+  const [urlInput, setUrlInput] = useState('')
+
+  // Sync local form state once when data loads (no setState-in-effect loop)
+  if (!loaded && me) {
+    setName(me.name)
+    setEmail(me.email)
+    setAvatar(me.avatar || '')
+    setLoaded(true)
+  }
+
+  const dirty = me && (name !== me.name || email !== me.email || (avatar || '') !== (me.avatar || ''))
+
+  const saveMut = useMutation({
+    mutationFn: (body: any) => fetch('/api/admin-auth/me', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Failed'); return j }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin-me'] })
+      qc.invalidateQueries({ queryKey: ['admin-users'] })
+      toast.success('Profile updated', { description: 'Changes are now reflected in the top-right corner.' })
+    },
+    onError: (e: Error) => toast.error('Failed to save profile', { description: e.message }),
+  })
+
+  const handleFile = (file: File) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) { toast.error('Please select an image file'); return }
+    if (file.size > 2 * 1024 * 1024) { toast.error('Image too large. Max 2 MB.'); return }
+    const reader = new FileReader()
+    reader.onload = () => { setAvatar(reader.result as string); toast.success('Profile picture updated — click Save Changes') }
+    reader.readAsDataURL(file)
+  }
+
+  if (isLoading || !me) {
+    return <div className="space-y-3">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-10 rounded-lg bg-muted pb-shimmer" />)}</div>
+  }
+
+  const initials = name.trim().slice(0, 2).toUpperCase() || 'AD'
+
+  return (
+    <div className="space-y-5">
+      <SectionTitle icon={UserCircle} title="My Profile" desc="Your account info — shown in the top-right corner & profile menu" />
+
+      {/* Live preview of how it appears in the header */}
+      <div className="flex items-center gap-3 rounded-xl border border-blue-500/30 bg-blue-500/5 p-4">
+        <Avatar className="h-12 w-12 ring-2 ring-primary/20">
+          {avatar && <AvatarImage src={avatar} alt={name} />}
+          <AvatarFallback className="pb-gradient-brand text-sm font-bold text-white">{initials}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">{name || 'Your Name'}</p>
+          <p className="text-xs text-muted-foreground">{email || 'your@email.com'}</p>
+          <p className="mt-0.5 text-[10px] font-medium text-primary">{me.role}</p>
+        </div>
+        <span className="ml-auto text-[10px] text-muted-foreground">← This is what appears in the top-right</span>
+      </div>
+
+      {/* Profile picture uploader */}
+      <div className="space-y-2">
+        <Label>Profile Picture</Label>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div className="flex flex-col items-center gap-1">
+            <div className="relative">
+              <Avatar className="h-20 w-20 ring-4 ring-primary/10">
+                {avatar && <AvatarImage src={avatar} alt={name} />}
+                <AvatarFallback className="pb-gradient-brand text-xl font-bold text-white">{initials}</AvatarFallback>
+              </Avatar>
+              {avatar && (
+                <button type="button" onClick={() => { setAvatar(''); toast.success('Picture removed — click Save Changes') }} className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow-lg ring-2 ring-background hover:bg-red-600" title="Remove">
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+            <p className="text-[10px] text-muted-foreground">{avatar ? 'Custom' : 'Initials'}</p>
+          </div>
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex gap-1 rounded-lg border border-border bg-muted/40 p-1">
+              <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setPicTab('upload') }} className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium ${picTab === 'upload' ? 'bg-background shadow-sm' : 'text-muted-foreground'}`}><Upload className="h-3.5 w-3.5" /> Upload</button>
+              <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setPicTab('url') }} className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium ${picTab === 'url' ? 'bg-background shadow-sm' : 'text-muted-foreground'}`}><Link2 className="h-3.5 w-3.5" /> URL</button>
+            </div>
+            {picTab === 'upload' ? (
+              <div onClick={() => fileRef.current?.click()} className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-border p-4 text-center hover:border-primary/40 hover:bg-accent/30">
+                <Camera className="h-5 w-5 text-muted-foreground" />
+                <p className="text-xs font-medium">Click to upload or drag</p>
+                <p className="text-[10px] text-muted-foreground">PNG/JPG, max 2MB</p>
+                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = '' }} />
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <Input value={urlInput} onChange={(e) => setUrlInput(e.target.value)} placeholder="https://example.com/photo.jpg" className="text-xs" />
+                <Button type="button" size="sm" variant="outline" onClick={() => { if (!urlInput.trim() || !/^https?:\/\//.test(urlInput)) { toast.error('Enter a valid URL'); return } setAvatar(urlInput.trim()); toast.success('Picture set — click Save Changes') }}>Use</Button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label>Full Name</Label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Email</Label>
+          <Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="you@playbeat.digital" />
+        </div>
+      </div>
+
+      {/* Account info (read-only) */}
+      <div className="rounded-xl border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+        <div className="flex justify-between py-0.5"><span>Role:</span><span className="font-medium text-foreground">{me.role}</span></div>
+        <div className="flex justify-between py-0.5"><span>2FA enabled:</span><span className="font-medium text-foreground">{me.twoFA ? 'Yes' : 'No'}</span></div>
+        <div className="flex justify-between py-0.5"><span>Last login:</span><span className="font-medium text-foreground">{me.lastLogin ? new Date(me.lastLogin).toLocaleString() : 'never'}</span></div>
+        <div className="flex justify-between py-0.5"><span>Member since:</span><span className="font-medium text-foreground">{new Date(me.createdAt).toLocaleDateString()}</span></div>
+        <div className="flex justify-between py-0.5"><span>User ID:</span><span className="font-mono text-foreground">{me.id.slice(0, 16)}...</span></div>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-muted-foreground">{dirty ? 'You have unsaved changes' : 'All changes saved'}</p>
+        <Button size="sm" className="pb-gradient-brand" disabled={!dirty || saveMut.isPending} onClick={() => saveMut.mutate({ name: name.trim(), email: email.trim(), avatar: avatar || undefined })}>
+          <Save className="mr-2 h-4 w-4" /> {saveMut.isPending ? 'Saving...' : 'Save Changes'}
+        </Button>
+      </div>
+
+      {/* Set New Password section */}
+      <PasswordChangeSection />
+    </div>
+  )
+}
+
+/* ---------- Set New Password ---------- */
+function PasswordChangeSection() {
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [show, setShow] = useState(false)
+
+  const pwMut = useMutation({
+    mutationFn: (body: { currentPassword: string; newPassword: string }) =>
+      fetch('/api/admin-auth/password', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Failed'); return j }),
+    onSuccess: () => {
+      toast.success('Password changed successfully', { description: 'Use your new password next time you sign in.' })
+      setCurrentPassword(''); setNewPassword(''); setConfirmPassword('')
+    },
+    onError: (e: Error) => toast.error('Failed to change password', { description: e.message }),
+  })
+
+  const canSubmit = currentPassword && newPassword.length >= 6 && newPassword === confirmPassword && !pwMut.isPending
+  const mismatch = confirmPassword && newPassword !== confirmPassword
+
+  const submit = () => {
+    if (mismatch) { toast.error('Passwords do not match'); return }
+    if (newPassword.length < 6) { toast.error('New password must be at least 6 characters'); return }
+    pwMut.mutate({ currentPassword, newPassword })
+  }
+
+  return (
+    <div className="rounded-xl border border-border bg-muted/20 p-4">
+      <div className="mb-3 flex items-center gap-2">
+        <KeyRound className="h-4 w-4 text-primary" />
+        <p className="text-sm font-semibold">Set New Password</p>
+      </div>
+      <div className="space-y-3">
+        <div className="space-y-1.5">
+          <Label className="text-xs">Current Password</Label>
+          <Input type={show ? 'text' : 'password'} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="Enter current password" className="text-sm" />
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label className="text-xs">New Password</Label>
+            <Input type={show ? 'text' : 'password'} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min 6 characters" className="text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs">Confirm New Password</Label>
+            <Input type={show ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter new password" className={`text-sm ${mismatch ? 'border-red-500' : ''}`} />
+          </div>
+        </div>
+        {mismatch && <p className="text-xs text-red-500">Passwords do not match</p>}
+        <div className="flex items-center justify-between">
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="h-3.5 w-3.5 rounded" />
+            Show passwords
+          </label>
+          <Button size="sm" variant="outline" disabled={!canSubmit} onClick={submit}>
+            {pwMut.isPending ? 'Changing...' : 'Change Password'}
+          </Button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -543,6 +753,147 @@ function RegionSection({ get, set }: { get: (k: string) => string; set: (k: stri
         <div><p className="text-sm font-medium">Right-to-Left (RTL)</p><p className="text-xs text-muted-foreground">For Arabic, Hebrew, etc.</p></div>
         <Switch checked={get('region.rtl') === 'true'} onCheckedChange={(v) => set('region.rtl', String(v))} />
       </div>
+    </div>
+  )
+}
+
+/* ---------- Data Management (reset / reseed) ---------- */
+function DataManagementSection() {
+  const qc = useQueryClient()
+  const [confirmWipe, setConfirmWipe] = useState(false)
+  const [confirmSeed, setConfirmSeed] = useState(false)
+
+  const resetMut = useMutation({
+    mutationFn: (mode: 'wipe' | 'seed') =>
+      fetch('/api/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode }) }).then((r) => r.json()),
+    onSuccess: (data) => {
+      // Invalidate all data queries so the UI reflects the empty/reseeded state
+      qc.invalidateQueries()
+      toast.success(data.message || 'Reset complete', { description: data.hint })
+      setConfirmWipe(false)
+      setConfirmSeed(false)
+    },
+    onError: () => toast.error('Reset failed. Check the console.'),
+  })
+
+  return (
+    <div className="space-y-4">
+      <SectionTitle icon={RotateCcw} title="Data Management" desc="Reset your marketplace data — wipe demo content or restore sample data" />
+
+      {/* Current state info */}
+      <div className="rounded-xl border border-blue-500/30 bg-blue-500/5 p-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 text-white">
+            <AlertTriangle className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">Your site is live with demo data</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              The database currently contains sample products (Games, Gift Cards, AI Tools, etc.), 120 demo orders, 48 demo customers,
+              and demo coupons/reviews. Use the options below to reset before adding your own real products.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Option 1: Wipe all data */}
+      <div className="rounded-xl border border-border p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 text-xs font-bold">1</span>
+              Wipe all data (go live with your own products)
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Deletes <strong>all</strong> products, orders, customers, coupons, reviews, tickets, and admin users.
+              Settings (site name, currency, theme) are kept. After wiping, add your own products via the Products page.
+            </p>
+          </div>
+          <Button variant="destructive" size="sm" className="shrink-0" onClick={() => setConfirmWipe(true)} disabled={resetMut.isPending}>
+            <RotateCcw className="mr-2 h-4 w-4" /> Wipe All Data
+          </Button>
+        </div>
+      </div>
+
+      {/* Option 2: Reset to demo */}
+      <div className="rounded-xl border border-border p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 text-xs font-bold">2</span>
+              Reset to demo data (re-seed)
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Wipes everything, then reloads the original demo data (38 products, 120 orders, 48 customers, etc.).
+              Useful if you experimented and want to start over with sample content.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" className="shrink-0" onClick={() => setConfirmSeed(true)} disabled={resetMut.isPending}>
+            <RefreshCw className="mr-2 h-4 w-4" /> Reset to Demo
+          </Button>
+        </div>
+      </div>
+
+      {/* Step-by-step going-live guide */}
+      <div className="rounded-xl border border-border bg-muted/30 p-4">
+        <p className="text-sm font-semibold">📋 How to make this site truly yours</p>
+        <ol className="mt-2 space-y-1.5 text-xs text-muted-foreground">
+          <li><strong>1.</strong> Click <em>"Wipe All Data"</em> above to clear demo content.</li>
+          <li><strong>2.</strong> Go to <strong>Products → Add Product</strong> and add your real digital products (games, gift cards, AI tools, etc.).</li>
+          <li><strong>3.</strong> Set prices in PKR — the currency is already configured for Pakistan.</li>
+          <li><strong>4.</strong> Update <strong>Settings → General</strong> with your real business name, support email, etc.</li>
+          <li><strong>5.</strong> Configure <strong>Settings → Payment Gateways</strong> (enable JazzCash/Easypaisa for local payments).</li>
+          <li><strong>6.</strong> Optional: connect your custom domain (playbeat.digital) in the Vercel dashboard.</li>
+        </ol>
+      </div>
+
+      {/* Wipe confirmation */}
+      {confirmWipe && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-2xl">
+            <div className="mb-3 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/10 text-red-500"><AlertTriangle className="h-5 w-5" /></div>
+              <h3 className="text-base font-bold">Wipe all marketplace data?</h3>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              This will permanently delete <strong>all products, orders, customers, coupons, reviews, tickets, and admin users</strong>.
+              Your settings (site name, currency, theme, SMTP, etc.) will be kept.
+            </p>
+            <p className="mt-2 text-sm font-medium text-red-600">This action cannot be undone.</p>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={() => setConfirmWipe(false)} disabled={resetMut.isPending}>Cancel</Button>
+              <Button variant="destructive" size="sm" onClick={() => resetMut.mutate('wipe')} disabled={resetMut.isPending}>
+                {resetMut.isPending ? 'Wiping...' : 'Yes, wipe everything'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Seed confirmation */}
+      {confirmSeed && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-2xl">
+            <div className="mb-3 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-600"><RefreshCw className="h-5 w-5" /></div>
+              <h3 className="text-base font-bold">Reset to demo data?</h3>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              This wipes all current data, then reloads the original demo content (38 products, 120 orders, 48 customers, etc.).
+              To fully repopulate, you'll need to <strong>redeploy on Vercel</strong> after wiping (the build auto-seeds an empty database).
+            </p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Quick redeploy: Vercel → your project → Deployments → ⋯ → Redeploy.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={() => setConfirmSeed(false)} disabled={resetMut.isPending}>Cancel</Button>
+              <Button size="sm" onClick={() => resetMut.mutate('seed')} disabled={resetMut.isPending} className="bg-amber-600 hover:bg-amber-700 text-white">
+                {resetMut.isPending ? 'Wiping...' : 'Wipe & prepare for re-seed'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

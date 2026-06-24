@@ -14,6 +14,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const body = await req.json()
     const data: any = { ...body }
     if (data.price !== undefined) data.price = Number(data.price)
+    if (data.price3m !== undefined) data.price3m = Number(data.price3m) || 0
+    if (data.price6m !== undefined) data.price6m = Number(data.price6m) || 0
+    if (data.price1y !== undefined) data.price1y = Number(data.price1y) || 0
     if (data.comparePrice !== undefined) data.comparePrice = data.comparePrice ? Number(data.comparePrice) : null
     if (data.stock !== undefined) data.stock = Number(data.stock)
     if (data.images !== undefined) data.images = JSON.stringify(data.images)

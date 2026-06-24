@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, Package, LayoutTemplate, ShoppingCart, Users, CreditCard,
   Boxes, Megaphone, BarChart3, ShieldCheck, Settings, UserCog, Search, ChevronLeft,
-  Gamepad2, X, Sparkles,
+  Gamepad2, X, Sparkles, MessageCircle,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -29,6 +29,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   { title: 'Operations', items: [
     { key: 'inventory', label: 'Inventory', icon: Boxes },
     { key: 'marketing', label: 'Marketing', icon: Megaphone },
+    { key: 'social', label: 'Social Media', icon: MessageCircle },
   ]},
   { title: 'Insights', items: [{ key: 'reports', label: 'Reports', icon: BarChart3 }] },
   { title: 'System', items: [
@@ -44,8 +45,8 @@ export function Sidebar() {
   const content = (
     <div className="flex h-full flex-col">
       <div className={cn('flex items-center gap-3 px-4 py-5', sidebarCollapsed && 'justify-center px-2')}>
-        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl pb-gradient-brand text-white shadow-lg">
-          <Gamepad2 className="h-5 w-5" />
+        <div className="relative shrink-0">
+          <img src="/playbeat-logo.png" alt="Playbeat" className="h-10 w-10 rounded-xl object-cover shadow-lg" />
           <span className="absolute -right-1 -top-1 flex h-3 w-3 items-center justify-center rounded-full bg-blue-500 ring-2 ring-background">
             <Sparkles className="h-2 w-2" />
           </span>

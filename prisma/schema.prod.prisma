@@ -18,6 +18,9 @@ model Product {
   type           String   // Games, Gift Cards, Software, AI Tools, Accounts, Subscriptions, Top-Up, Game Items
   brand          String   @default("Playbeat")
   price          Float
+  price3m        Float    @default(0)
+  price6m        Float    @default(0)
+  price1y        Float    @default(0)
   comparePrice   Float?
   stock          Int      @default(0)
   sku            String
@@ -34,6 +37,7 @@ model Product {
   reviewCount    Int      @default(0)
   salesCount     Int      @default(0)
   hasLicenseKeys Boolean  @default(false)
+  purchaseCost  Float    @default(0)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -84,6 +88,7 @@ model Customer {
   id           String   @id @default(cuid())
   name         String
   email        String   @unique
+  password     String?
   phone        String?
   avatar       String?
   status       String   @default("active") // active, blocked, pending
@@ -190,6 +195,7 @@ model AdminUser {
   id        String   @id @default(cuid())
   name      String
   email     String   @unique
+  password  String?
   role      String   @default("Admin") // Super Admin, Admin, Manager, Support, Content Editor, Finance, Marketing
   status    String   @default("active")
   avatar    String?
@@ -226,6 +232,53 @@ model Activity {
   description String
   user        String
   createdAt   DateTime @default(now())
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  category    String   // Rent, Salary, Bills, Utilities, Marketing, Other
+  description String
+  amount      Float
+  date        DateTime @default(now())
+  recurring   String   @default("one-time") // monthly, yearly, one-time
+  createdAt   DateTime @default(now())
+
+  @@index([category])
+  @@index([recurring])
+}
+
+model SocialAccount {
+  id          String   @id @default(cuid())
+  platform    String   // facebook, tiktok, instagram, whatsapp
+  label       String   // e.g. "WhatsApp Line 1", "Facebook Page"
+  username    String?
+  password    String?
+  token       String?  // API token / access token
+  phoneNumber String?
+  accountId   String?  // Platform-specific account/page ID
+  status      String   @default("disconnected") // connected, disconnected, pending
+  autoReply   String?  // Auto-reply message
+  lastSync    DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([platform])
+}
+
+model SocialMessage {
+  id          String   @id @default(cuid())
+  accountId   String
+  platform    String
+  direction   String   // incoming, outgoing
+  senderName  String?
+  senderId    String?
+  recipientId String?
+  content     String
+  status      String   @default("sent") // sent, delivered, read, failed, received
+  createdAt   DateTime @default(now())
+
+  @@index([accountId])
+  @@index([platform])
 }
 
 model Setting {

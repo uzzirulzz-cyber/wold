@@ -1,0 +1,66 @@
+{
+  "name": "Playbeat.Digital — Premium Digital Marketplace",
+  "short_name": "Playbeat",
+  "description": "Pakistan's premier digital marketplace for game keys, software licenses, AI tools, gift cards & subscriptions. Instant delivery, best prices in PKR.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#eab308",
+  "categories": ["shopping", "business", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Games",
+      "url": "/games",
+      "description": "Browse game keys & accounts"
+    },
+    {
+      "name": "AI Tools",
+      "url": "/aitools",
+      "description": "ChatGPT, Midjourney, Claude & more"
+    },
+    {
+      "name": "Gift Cards",
+      "url": "/giftcards",
+      "description": "Steam, Google Play, Apple & more"
+    },
+    {
+      "name": "Trending",
+      "url": "/trending",
+      "description": "Hot products this week"
+    },
+    {
+      "name": "Admin Panel",
+      "url": "/admin",
+      "description": "Login to admin dashboard"
+    }
+  ],
+  "screenshots": []
+}

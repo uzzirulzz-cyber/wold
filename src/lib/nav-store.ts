@@ -9,6 +9,7 @@ export type ViewKey =
   | 'payments'
   | 'inventory'
   | 'marketing'
+  | 'social'
   | 'reports'
   | 'users'
   | 'security'
@@ -56,6 +57,7 @@ export const VIEW_META: Record<ViewKey, { label: string; group: string }> = {
   payments: { label: 'Payments', group: 'Sales' },
   inventory: { label: 'Inventory', group: 'Operations' },
   marketing: { label: 'Marketing', group: 'Operations' },
+  social: { label: 'Social Media', group: 'Operations' },
   reports: { label: 'Reports', group: 'Insights' },
   users: { label: 'User Roles', group: 'System' },
   security: { label: 'Security', group: 'System' },

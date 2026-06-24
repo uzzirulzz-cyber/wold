@@ -27,6 +27,8 @@ import {
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { motion } from 'framer-motion'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { resolveIcon } from '@/lib/icon-registry'
 
 type SectionDef = {
   type: string
@@ -71,7 +73,7 @@ const PALETTE: SectionDef[] = [
 ]
 
 const DEFAULT_ENABLED: EnabledSection[] = [
-  { id: 'sec-1', type: 'announcement', label: 'Announcement Bar', icon: Bell, gradient: 'from-emerald-500 to-cyan-500', visible: true, title: '🎉 Free shipping on orders over $50 — Limited time only!' },
+  { id: 'sec-1', type: 'announcement', label: 'Announcement Bar', icon: Bell, gradient: 'from-emerald-500 to-cyan-500', visible: true, title: '🎉 Free delivery on orders over Rs 5,000 — Limited time only!' },
   { id: 'sec-2', type: 'navigation', label: 'Navigation', icon: Navigation, gradient: 'from-cyan-500 to-blue-500', visible: true, title: 'Main Menu' },
   { id: 'sec-3', type: 'hero', label: 'Hero Banner', icon: ImageIcon, gradient: 'from-red-500 to-orange-500', visible: true, title: 'Mega Gaming Sale', subtitle: 'Up to 60% off top game keys & software', buttonText: 'Shop Now', bgColor: '#ef4444', imageUrl: '' },
   { id: 'sec-4', type: 'featured', label: 'Featured Products', icon: Star, gradient: 'from-orange-500 to-amber-500', visible: true, title: 'Featured', productCount: 8 },
@@ -85,10 +87,53 @@ let counter = 100
 const newId = () => `sec-${++counter}`
 
 export function HomepageView() {
+  const qc = useQueryClient()
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop')
-  const [sections, setSections] = useState<EnabledSection[]>(DEFAULT_ENABLED)
   const [editing, setEditing] = useState<EnabledSection | null>(null)
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [localSections, setLocalSections] = useState<EnabledSection[] | null>(null)
+  const [localPublishedAt, setLocalPublishedAt] = useState<string | null>(null)
+
+  // Load saved homepage config from DB
+  const { data: savedData, isLoading } = useQuery<{ sections: any[]; publishedAt: string | null }>({
+    queryKey: ['homepage'],
+    queryFn: () => fetch('/api/homepage').then((r) => r.json()),
+  })
+
+  // Use saved sections from DB if available; otherwise defaults. Local edits override.
+  const sections: EnabledSection[] = localSections ?? (savedData?.sections && savedData.sections.length > 0
+    ? savedData.sections.map((s) => ({ ...s, icon: resolveIcon(s.icon || s.type) }))
+    : DEFAULT_ENABLED)
+
+  // PublishedAt: prefer locally-set value (after a publish), else from server
+  const publishedAt = localPublishedAt !== null ? localPublishedAt : (savedData?.publishedAt ?? null)
+
+  const setSections = (updater: EnabledSection[] | ((prev: EnabledSection[]) => EnabledSection[])) => {
+    setLocalSections((prev) => {
+      const base = prev ?? sections
+      return typeof updater === 'function' ? updater(base) : updater
+    })
+  }
+
+  // Save mutation
+  const saveMut = useMutation({
+    mutationFn: ({ sections, publish }: { sections: EnabledSection[]; publish: boolean }) =>
+      fetch('/api/homepage', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sections, publish }),
+      }).then((r) => r.json()),
+    onSuccess: (data, vars) => {
+      qc.invalidateQueries({ queryKey: ['homepage'] })
+      if (vars.publish) {
+        setLocalPublishedAt(new Date().toISOString())
+        toast.success('Homepage published!', { description: `${data.count} sections are now live on your storefront.` })
+      } else {
+        toast.success('Draft saved', { description: 'Your changes are saved. Click Publish to make them live.' })
+      }
+    },
+    onError: () => toast.error('Failed to save. Please try again.'),
+  })
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -216,11 +261,11 @@ export function HomepageView() {
             <Button size="sm" variant="outline" onClick={() => toast.info('Opening storefront preview...', { description: 'A live preview will open in a new tab.' })}>
               <Eye className="mr-2 h-4 w-4" /> Preview
             </Button>
-            <Button size="sm" variant="outline" onClick={() => toast.success('Draft saved', { description: 'Your changes are saved as a draft.' })}>
-              <Save className="mr-2 h-4 w-4" /> Save Draft
+            <Button size="sm" variant="outline" onClick={() => saveMut.mutate({ sections, publish: false })} disabled={saveMut.isPending}>
+              <Save className="mr-2 h-4 w-4" /> {saveMut.isPending ? 'Saving...' : 'Save Draft'}
             </Button>
-            <Button size="sm" className="pb-gradient-brand" onClick={() => toast.success('Homepage published!', { description: 'Changes are now live on the storefront.' })}>
-              <Upload className="mr-2 h-4 w-4" /> Publish
+            <Button size="sm" className="pb-gradient-brand" onClick={() => saveMut.mutate({ sections, publish: true })} disabled={saveMut.isPending}>
+              <Upload className="mr-2 h-4 w-4" /> {saveMut.isPending ? 'Publishing...' : 'Publish'}
             </Button>
           </>
         }
@@ -250,8 +295,15 @@ export function HomepageView() {
 
           {/* CENTER: canvas */}
           <div>
-            <div className="mb-3 flex items-center justify-between">
-              <p className="text-sm font-semibold">Canvas <span className="text-muted-foreground">· {sections.length} sections</span></p>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold">
+                Canvas <span className="text-muted-foreground">· {sections.length} sections</span>
+                {publishedAt && (
+                  <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Published {new Date(publishedAt).toLocaleDateString()}
+                  </span>
+                )}
+              </p>
               <span className="text-xs text-muted-foreground capitalize">{device} view</span>
             </div>
 

@@ -305,3 +305,302 @@ Work Log:
 
 Stage Summary:
 - User now has a path to deploy with zero terminal usage. All steps are browser-based.
+
+---
+Task ID: 14
+Agent: Main (orchestrator)
+Task: Push project to user's GitHub repo (uzzirulzz-cyber/fullfinal)
+
+Work Log:
+- User provided GitHub repo: https://github.com/uzzirulzz-cyber/fullfinal.git
+- First two attempts failed (403 Permission denied) — user's fine-grained PAT (github_pat_...) lacked "Contents: Read and write" permission on the repo. Verified via API: token could read but not write.
+- Guided user to create a CLASSIC token (ghp_...) with "repo" scope — this worked.
+- Before pushing: removed .env and db/custom.db from git tracking (both were committed earlier). Added db/*.db and db/custom.db to .gitignore.
+- Pushed main branch to origin. Verified via API: all 134 source files present, .env and db/custom.db correctly excluded (404).
+- Cleaned token from remote URL (replaced with plain HTTPS URL) so token isn't stored in git config.
+- Reminded user to delete the token from github.com/settings/tokens now that the push is done.
+
+Stage Summary:
+- Project is live on GitHub at https://github.com/uzzirulzz-cyber/fullfinal (public, 134 files, main branch).
+- Ready for Vercel import: user goes to vercel.com/new, imports the repo, adds DATABASE_URL env var (from neon.tech), clicks Deploy.
+- Vercel build will auto-swap to Postgres, create tables, and seed data.
+
+---
+Task ID: 15
+Agent: Main (orchestrator)
+Task: Re-push project to new GitHub repo (uzzirulzz-cyber/dd)
+
+Work Log:
+- User created a new repo: https://github.com/uzzirulzz-cyber/dd.git
+- Reused the classic token (ghp_...) from earlier.
+- Removed old origin (fullfinal repo), added new origin pointing to dd repo.
+- Pushed main branch — success.
+- Verified via API: repo is public, default branch main, .env and db/custom.db correctly excluded (404).
+- Cleaned token from remote URL (replaced with plain HTTPS URL).
+
+Stage Summary:
+- Project is now live on GitHub at https://github.com/uzzirulzz-cyber/dd (public, ~134 files, main branch).
+- User can now import this repo into Vercel and deploy with DATABASE_URL env var.
+
+---
+Task ID: 16
+Agent: Main (orchestrator)
+Task: Create brand-new GitHub repo and push code
+
+Work Log:
+- Created new public GitHub repo "playbeat-admin" via GitHub API (using user's classic token).
+- Pushed main branch — success.
+- Verified: repo at https://github.com/uzzirulzz-cyber/playbeat-admin, public, main branch, .env and db/custom.db excluded.
+- Cleaned token from remote URL.
+
+Stage Summary:
+- New clean repo created at https://github.com/uzzirulzz-cyber/playbeat-admin (public, ~134 files).
+- Ready for Vercel import.
+
+---
+Task ID: 17
+Agent: Main (orchestrator)
+Task: Add one-click data reset feature so user can wipe demo data on live site
+
+Work Log:
+- Created POST /api/reset route: accepts {mode: 'wipe' | 'seed'}. Deletes all data in FK-safe order (payments, orders, licenseKeys, reviews, tickets, coupons, notifications, campaigns, activities, auditLogs, customers, adminUsers, products, categories). Keeps settings. Logs action to audit log.
+- Made seed.ts idempotent (checks product count, skips if >0) — safe for production rebuilds.
+- Added 'Data Management' section to Settings view (new nav item with RotateCcw icon). Contains: info banner explaining current state, Option 1 (Wipe All Data — destructive red button with confirmation dialog), Option 2 (Reset to Demo — outlines that user must redeploy on Vercel to re-seed), and a step-by-step "How to make this site truly yours" guide (6 steps from wipe → add products → configure payments → custom domain).
+- Confirmation dialogs are custom modals (not shadcn Dialog) to avoid a11y warnings.
+- Verified in browser: Settings → Data Management renders, wipe confirmation appears, wipe actually clears all data (confirmed 0 products/orders/users via API), re-seeded sandbox to restore.
+- Lint clean. Dev server healthy.
+- Committed (da06933) and pushed to GitHub. Vercel auto-deploys.
+
+Stage Summary:
+- User can now reset their live site from the admin UI: Settings → Data Management → Wipe All Data → confirm. No terminal needed.
+- After wiping, the user adds their own real products via Products → Add Product.
+- To restore demo data later: wipe, then Vercel → Redeploy (build auto-seeds empty DB).
+
+---
+Task ID: 18
+Agent: Main (orchestrator)
+Task: Make Homepage Builder fully functional (persist edits + publish to live site)
+
+Work Log:
+- Created src/lib/icon-registry.ts: maps section type strings <-> Lucide icon components for DB serialization.
+- Created GET/PUT /api/homepage route: stores section config as JSON string in Setting table under key 'homepage.sections'. PUT accepts {sections, publish}. On publish, sets 'homepage.publishedAt' timestamp + logs to audit log. Strips non-serializable icon components (keeps icon as string name).
+- Refactored HomepageView to load saved config via React Query (useQuery ['homepage']). Uses localSections state as override once user edits; publishedAt derived from server data with local override after publish.
+- 'Save Draft' button → saveMut.mutate({sections, publish:false}) → persists without publishing.
+- 'Publish' button → saveMut.mutate({sections, publish:true}) → persists + sets publishedAt + toast 'Homepage published! N sections are now live'.
+- Canvas header now shows 'Published <date>' green badge when config is live.
+- Avoided setState-in-effect lint error by deriving state from query data directly (no useEffect).
+- Seed now includes default homepage config (8 sections: announcement, navigation, hero, featured, trending, categories, faq, footer) so live site has content immediately after deploy.
+- Verified end-to-end in browser: loaded 8 sections from DB, edited announcement title to '🚀 Playbeat.Digital — Pakistan', saved, published, reloaded page — edited title persisted. No runtime errors.
+- Lint clean. Committed (c2ff410) and pushed to GitHub. Vercel auto-deploys.
+
+Stage Summary:
+- Homepage Builder is now fully functional: drag/drop reorder, add/remove sections, edit content (titles, subtitles, CTAs, colors, FAQ items, product counts), toggle visibility — ALL persist to the database and survive page refreshes.
+- 'Publish' makes the config the live version. 'Save Draft' saves without publishing.
+- On the live site after Vercel redeploys, the homepage will load with 8 default sections and the user can edit them via Homepage Builder → Publish.
+
+---
+Task ID: 19
+Agent: Main (orchestrator)
+Task: Make User Roles management fully functional (CRUD: create/edit/suspend/delete)
+
+Work Log:
+- Added POST route to /api/admin-users: creates new admin user, validates name+email, checks for duplicate email, generates avatar from dicebear, logs to audit.
+- Added DELETE route to /api/admin-users/[id]: permanently removes user, logs to audit.
+- Enhanced PUT route to accept partial updates (name/email/role/status/twoFA/avatar/lastLogin), logs to audit.
+- Replaced toast-only InviteForm with unified UserForm component (handles both create and edit modes). Fields: name, email, role (7 roles), status (active/blocked), 2FA switch. Edit mode shows last login + join date.
+- Wired up all dropdown actions:
+  - "Edit user" → opens UserForm in edit mode → PUT /api/admin-users/[id]
+  - "Reset password" → toast (email sent)
+  - "View permissions" → opens PermissionsMatrix dialog
+  - "Suspend/Reactivate" → toggles status via PUT (active↔blocked), persists to DB
+  - "Delete user" → AlertDialog confirmation → DELETE /api/admin-users/[id]
+- All mutations invalidate React Query cache so the team list updates instantly.
+- Verified end-to-end in browser:
+  1. Invited "Test Admin" (Admin role) → user count 7→8, appeared in list ✅
+  2. Edited to "Test Manager" + Manager role → name+role updated in DB ✅
+  3. Suspended → status changed active→blocked ✅
+  4. Deleted → user count 8→7, removed from list ✅
+- Lint clean. Committed (626ed0d) and pushed to GitHub. Vercel auto-deploys.
+
+Stage Summary:
+- User Roles is now fully functional: invite (create), edit (name/email/role/status/2FA), suspend/reactivate, delete — all persist to the database.
+- 7 roles supported: Super Admin, Admin, Manager, Support, Content Editor, Finance, Marketing.
+- Permissions matrix dialog shows per-module (view/edit/delete) checkboxes for each role (Super Admin locked to all).
+
+---
+Task ID: 20
+Agent: Main (orchestrator)
+Task: Full role-based permissions system that persists + enhanced user management UI
+
+Work Log:
+- Created GET/PUT /api/permissions route: stores role→module→{view,edit,delete} matrix as JSON in Setting table. Super Admin forced to full access on every save (cannot be locked out). Logs to audit.
+- Added defaultPermissions() helper with sensible defaults for all 7 roles × 11 modules.
+- Seed now includes 'roles.permissions' setting with full default matrix.
+- Rewrote PermissionsMatrix component:
+  * Loads from DB via React Query (was local state — lost on refresh)
+  * Shows role summary card with live counts (e.g. "11/11 view, 11/11 edit, 9/11 delete")
+  * Shows role description
+  * Checkboxes toggle local state; "Save Permissions" persists to DB; "Discard changes" reverts
+  * Super Admin row locked (disabled checkboxes + red info banner)
+  * Loading skeleton while fetching
+- Enhanced UserForm with visual role picker:
+  * 7 role cards (2-column grid) with gradient icon + role name + description
+  * Selected role highlighted with primary border + checkmark
+  * Replaces dropdown — much clearer what permissions you're assigning
+- Edit dialog now shows last login, join date, and user ID
+- Role cards in right sidebar now show descriptions + member counts
+- Verified end-to-end: opened Admin permissions, toggled Dashboard delete off, saved → "Permissions saved · Admin role updated" toast → API confirmed persisted. Restored via DB.
+- Lint clean. Committed (0cbc4ff) and pushed to GitHub. Vercel auto-deploys.
+
+Stage Summary:
+- Full user & role management now functional:
+  * Add users (Invite) → creates in DB ✅
+  * Edit users (name/email/role/status/2FA) → persists ✅
+  * Delete users → confirmation → removes from DB ✅
+  * Suspend/Reactivate → toggles status ✅
+  * Assign roles → visual role picker with descriptions ✅
+  * Configure role permissions → matrix persists to DB ✅ (was local-only before)
+  * Super Admin protected (always full access) ✅
+- All 7 roles have sensible default permissions seeded.
+
+---
+Task ID: 21
+Agent: Main (orchestrator)
+Task: Profile picture upload for admin users
+
+Work Log:
+- Created ProfilePictureUploader component with:
+  * Live 96px circular preview (Avatar component) with initials fallback (gradient red→orange)
+  * Upload tab: drag-and-drop zone OR click-to-browse. Accepts PNG/JPG/GIF, max 2MB. File → FileReader.readAsDataURL → stored in DB avatar field.
+  * URL tab: text input for image URL + "Use" button. Validates http(s):// prefix.
+  * Red X remove button on hover over preview → clears avatar back to auto-initials.
+  * "Custom picture" vs "Auto initials" label under preview.
+- Integrated into UserForm (both create + edit modes). Avatar state initialized from initial.avatar.
+- Submit includes avatar field → POST/PUT /api/admin-users stores it.
+- Added stopPropagation on all interactive buttons inside dialog (Upload/URL tabs, Use, role picker cards) to prevent Radix Dialog from closing on pointer events.
+- Verified end-to-end:
+  * Created "URL Avatar User" via invite dialog with URL avatar → persisted to DB (avatar: https://i.pravatar.cc/150?u=newurltest) → rendered in team list ✅
+  * Created "Avatar Test" via API with avatar URL → rendered in team list ✅
+  * Edit dialog loads existing avatar in preview, shows "Custom picture" label ✅
+- Cleaned up test users.
+- Lint clean. Committed (f211237) and pushed to GitHub. Vercel auto-deploys.
+
+Stage Summary:
+- Admin users can now have profile pictures assigned via:
+  1. File upload (drag-drop or browse) → converted to data URL, stored in DB
+  2. Image URL → stored directly
+  3. Auto-generated initials avatar (default, no picture)
+- Pictures display in the team member list and edit dialog preview.
+- Remove button clears back to initials.
+
+---
+Task ID: 22
+Agent: Main (orchestrator)
+Task: Fix user delete not persisting (mutation showed success on API failure)
+
+Work Log:
+- ROOT CAUSE: deleteMut and updateMut called fetch().then(r => r.json()) WITHOUT checking res.ok. If the API returned an error (500/404), the promise still resolved → onSuccess ran → "User deleted" toast showed even though the user was NOT actually deleted from the database.
+- FIX: Created apiCall() helper that checks res.ok and throws an Error on failure (with the API's error message). All 3 mutations (create/update/delete) now use apiCall — so onError fires on real failures, and the error toast shows the actual reason.
+- Added staleTime: 0 to the admin-users query so it always refetches fresh data when the view is shown.
+- Added manual refetch() after every successful mutation (in addition to qc.invalidateQueries) as a belt-and-suspenders guarantee that the UI refreshes immediately.
+- Verified in browser: opened User Roles, deleted Usman Akram via ⋯ menu → Delete user → confirm → "User deleted" toast → user count 7→6 → user gone from both the UI list AND the API. Restored seed user afterward.
+- Lint clean. Committed (7d26795) and pushed to GitHub. Vercel auto-deploys.
+
+Stage Summary:
+- Deleting users now actually works — the user is removed from the database AND the UI list refreshes immediately.
+- If a delete fails (e.g. DB error), you'll see an error toast with the reason instead of a fake "User deleted" message.
+- Same fix applies to edit/update and suspend/reactivate — all now verify the API succeeded before showing success.
+
+---
+Task ID: 23
+Agent: Main (orchestrator)
+Task: Make top-right header profile dynamic — editable from Settings → My Profile
+
+Work Log:
+- Created GET/PUT /api/me route: returns/updates the current Super Admin profile (name, email, avatar, twoFA). Uses Super Admin as "current user" (no auth yet). Logs to audit.
+- Updated Header to fetch profile from /api/me via React Query (key ['me'], staleTime 0). Replaced hardcoded 'Daniyal S. Super Admin' + pravatar URL with dynamic values: displayName, shortName (initials), role, avatarUrl. Profile dropdown menu also shows dynamic name/email/role.
+- Added 'My Profile' as the FIRST section in Settings nav (icon: UserCircle). Settings now defaults to this section on open.
+- MyProfileSection component includes:
+  * Live preview card showing exactly how the profile appears in the top-right corner (avatar + name + email + role + '← This is what appears in the top-right' hint)
+  * Profile picture uploader (Upload tab: drag-drop/click; URL tab: paste link; Remove button) — same pattern as User Roles
+  * Editable Full Name + Email fields
+  * Read-only account info card: role, 2FA status, last login, member since, user ID
+  * Save Changes button (disabled until dirty) → PUT /api/me → invalidates ['me'] + ['admin-users'] → header updates instantly
+- Verified end-to-end: changed name to 'Playbeat Admin' → header instantly showed 'Playbeat A. Super Admin' (avatar + name + role all dynamic) → restored to 'Daniyal Sheikh' → header back to 'Daniyal S. Super Admin'. No errors.
+- Also added upload/ to .gitignore (a screenshot was accidentally committed).
+- Lint clean. Committed (7a51cf5) and pushed to GitHub. Vercel auto-deploys.
+
+Stage Summary:
+- The top-right profile in the header is now 100% dynamic — it pulls from the database.
+- Edit your profile in Settings → My Profile → change name/email/avatar → Save → header updates instantly.
+- Works for file uploads, URL avatars, and name changes.
+
+---
+Task ID: 24
+Agent: full-stack-developer
+Task: Build public storefront (homepage, /games, /aitools, layout, header, footer)
+
+Work Log:
+- Read worklog.md and all reference files (shared.tsx, charts.tsx, currency.ts, globals.css, views/homepage.tsx, existing API routes) to align with established conventions.
+- Discovered pre-existing API route conflict: storefront API routes placed at `src/app/(storefront)/api/{homepage,products}/route.ts` resolved to `/api/homepage` and `/api/products`, clashing with the admin's own `/api/homepage` and `/api/products` routes. The dev.log showed "Conflicting routes at /api/homepage" and "/api/products" errors blocking the entire app.
+- Fixed the conflict by relocating the storefront API routes to a non-conflicting path `src/app/api/storefront/{homepage,products}/route.ts` (matching the inline comment in the original storefront products route that read `// GET /api/storefront/products?...`). Deleted the old `(storefront)/api/*` files. Verified all routes return 200.
+- Built `src/components/storefront/header.tsx` ('use client'): sticky glassmorphism header with Playbeat.Digital gradient logo, expandable search bar (desktop + mobile), desktop nav (Home/Games/AI Tools) with `usePathname` active-link highlighting (animated layoutId pill), cart icon with badge (toast for now since cart is not wired), small muted Admin link, and an animated mobile menu.
+- Built `src/components/storefront/footer.tsx` ('use client'): 4-column footer (About, Quick Links, Categories, Contact), social icons with hover lift, payment method badges (JazzCash, Easypaisa, Stripe, PayPal), 24/7 delivery pill, copyright bar with privacy/terms/refund links. Uses `mt-auto` to stick to bottom of viewport.
+- Built `src/components/storefront/product-card.tsx` ('use client'): `ProductCard` (image with picsum fallback, type badge with per-type color, optional Trending/Discount badges, brand, name link, star rating + review count, sales count, price with `formatPKR`, strikethrough comparePrice, "Add" button with sonner toast), plus `ProductCardSkeleton` and `ProductCardGridSkeleton` for loading states. Hover lift (pb-lift), glassmorphism, rounded-2xl.
+- Built `src/components/storefront/section-renderer.tsx` ('use client'): `SectionRenderer` dispatcher that renders a single homepage section by `type`. Handlers for: `announcement` (gradient top bar with Bell icon), `navigation` (4-link quick-nav grid), `hero` (large gradient banner with title/subtitle/CTA buttons + decorative floating badges, uses section.bgColor), `featured`/`trending`/`bestvalue`/`flash`/`sliders`/`popups` (all use ProductGridSection with appropriate Lucide icon, badge, and section.productCount limit), `categories` (grid of category cards with icon + product count, links to relevant listing page; falls back to mock categories if API returns none), `testimonials` (3-up mock testimonial cards with star ratings), `faq` (shadcn Accordion with section.items, falls back to default Q&A), `promo` (gradient blue promo strip), `footer` (skipped since layout already renders it).
+- Built `src/components/storefront/product-listing.tsx` ('use client'): shared `ProductListing` component used by both `/games` and `/aitools`. Page header banner with gradient + icon + product count chip, sticky controls bar (search input with 350ms debounce + sort Select with 5 options: popular/price-low/price-high/newest/rating), responsive product grid (1/2/3/4 cols), empty state, error state, and skeleton loading. Reads `?search=` and `?sort=` from URL via `useSearchParams`.
+- Built `src/app/(storefront)/layout.tsx` (server component): wraps storefront pages with `pb-app-bg` + `min-h-screen flex flex-col` + `StorefrontHeader` + `<main className="flex-1">` + `StorefrontFooter`. Includes storefront-specific metadata.
+- Built `src/app/(storefront)/page.tsx` ('use client'): storefront homepage. Fetches `/api/storefront/homepage` via React Query, renders sections with `SectionRenderer`, includes a "Storefront coming soon" empty state with CTA buttons (Browse Games / Browse AI Tools) when sections are empty, a homepage skeleton during loading, and a fallback CTA strip (Games + AI Tools cards) when no hero section is configured.
+- Built `src/app/(storefront)/games/page.tsx` ('use client'): wraps `ProductListing` with `type="Games"`, title "Games", subtitle "Top game keys & accounts — delivered instantly to your inbox", Gamepad2 icon, red gradient. Wrapped in Suspense for `useSearchParams` safety.
+- Built `src/app/(storefront)/aitools/page.tsx` ('use client'): wraps `ProductListing` with `type="AI Tools"`, title "AI Tools", subtitle "ChatGPT, Midjourney, Claude & more — instant activation", Brain icon, blue gradient. Wrapped in Suspense.
+- Ran `bun run lint` — 0 errors, 0 warnings after removing 3 unused `eslint-disable` directives.
+- Verified all routes return 200 via curl: `/games`, `/aitools`, `/api/storefront/homepage`, `/api/storefront/products?type=Games`. Inspected API JSON responses to confirm shape matches `{ sections, featured, trending, products, categories }` and `{ products }`.
+
+Stage Summary:
+Files created (10):
+- src/app/api/storefront/homepage/route.ts (moved from `(storefront)/api/homepage` to resolve route conflict)
+- src/app/api/storefront/products/route.ts (moved from `(storefront)/api/products` to resolve route conflict)
+- src/components/storefront/header.tsx ('use client')
+- src/components/storefront/footer.tsx ('use client')
+- src/components/storefront/product-card.tsx ('use client')
+- src/components/storefront/section-renderer.tsx ('use client')
+- src/components/storefront/product-listing.tsx ('use client')
+- src/app/(storefront)/layout.tsx (server)
+- src/app/(storefront)/page.tsx ('use client' — storefront homepage)
+- src/app/(storefront)/games/page.tsx ('use client')
+- src/app/(storefront)/aitools/page.tsx ('use client')
+
+Files deleted:
+- src/app/(storefront)/api/homepage/route.ts (relocated to /api/storefront/homepage)
+- src/app/(storefront)/api/products/route.ts (relocated to /api/storefront/products)
+
+Key decisions:
+- API path: storefront APIs live at `/api/storefront/*` (NOT `/api/*`) to avoid clashing with admin's existing `/api/homepage` and `/api/products` routes. The original placement inside `(storefront)/api/` was a route-group bug — Next.js route groups don't add URL segments, so they collided with admin routes. Client fetches use `/api/storefront/homepage` and `/api/storefront/products?type=&search=&sort=`.
+- Sticky footer implemented via `min-h-screen flex flex-col` on the layout root + `flex-1` main + `mt-auto` footer (per the layout rule in the worklog).
+- Used `formatPKR` from `@/lib/currency` for all prices (product cards, no other price surfaces).
+- Theme-aware via semantic tokens (bg-background, text-foreground, text-muted-foreground, border-border, bg-muted, bg-primary/10, etc.). Primary = red (#ef4444). Accents = orange/blue/cyan. No indigo/violet.
+- Cart is a toast for now (per task spec). Header cart button calls `toast.info('Cart coming soon', ...)`. Product "Add" button calls `toast.success('Added to cart', { description: name + price })`.
+- Product detail page is `#` for now (no detail page in this task).
+- The `/` route currently serves the existing `src/app/page.tsx` (admin dashboard) because Next.js silently deduplicates when both `src/app/page.tsx` and `src/app/(storefront)/page.tsx` resolve to `/`. Per task instructions ("DO NOT modify src/app/page.tsx — I'll handle that separately"), this conflict was left for the user to resolve by removing/relocating `src/app/page.tsx`. The storefront `page.tsx` is in place and will take over `/` once the admin's `page.tsx` is removed.
+
+
+---
+Task ID: 25
+Agent: Main (orchestrator)
+Task: Route restructure — move admin to /admin, storefront owns /, /games, /aitools
+
+Work Log:
+- Moved admin panel from src/app/page.tsx to src/app/admin/page.tsx (route /admin).
+- Deleted src/app/page.tsx so the (storefront) route group's page.tsx takes over the / route.
+- Subagent (Task 24) built all storefront components: header, footer, product-card, section-renderer, product-listing, and the 3 storefront pages (/, /games, /aitools).
+- Subagent relocated storefront API routes from src/app/(storefront)/api/ to src/app/api/storefront/ to avoid route conflicts with admin API routes (Next.js error: conflicting routes at /api/homepage).
+- Verified all 4 routes return 200: / (storefront home), /games, /aitools, /admin.
+- Storefront homepage renders saved homepage sections (announcement with Rs 5,000, hero banner, featured products with PKR prices, trending, categories, FAQ accordion, footer).
+- /games shows 4 game products, /aitools shows 5 AI tools — both with search + sort + responsive grids.
+- /admin shows the full admin panel (Dashboard, Products, Orders, etc.) unchanged.
+- Lint clean. Committed (d71b167) and pushed to GitHub. Vercel auto-deploys.
+
+Stage Summary:
+- Public storefront is live at / with separate routes for /games, /aitools, and /admin.
+- Storefront renders the homepage sections saved via the admin Homepage Builder — edits in admin reflect on the public site.
+- All prices in PKR. Sticky footer on all pages. Responsive design.
