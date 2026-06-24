@@ -106,11 +106,11 @@ async function main() {
 
   // ALWAYS ensure the 3 real admin users exist with passwords (even if data already exists)
   const adminHash = (pw: string) => Buffer.from(pw + '|playbeat-admin-salt').toString('base64')
-  const defaultPw = adminHash('adminadmin')
+  const defaultPw = adminHash('Playbeat123')
   const realAdmins: [string, string, string][] = [
-    ['MUHAMMAD UZAIR', 'crdbixx@gmail.com', 'Super Admin'],
-    ['MAHBUBA UZAIR', 'mahbubauzair@gmail.com', 'Admin'],
-    ['QAZI SHAKEEL', 'aqazishakeel@gmail.com', 'Finance'],
+    ['MUHAMMAD UZAIR', 'founder@playbeat.digital', 'Super Admin'],
+    ['MAHBUBA UZAIR', 'director@playbeat.digital', 'Admin'],
+    ['QAZI SHAKEEL', 'ceo@playbeat.digital', 'Finance'],
   ]
   for (const [name, email, role] of realAdmins) {
     const existing = await db.adminUser.findUnique({ where: { email } })
@@ -388,11 +388,11 @@ async function main() {
 
   // Admin users
   await db.adminUser.deleteMany()
-  const demoPw = adminHash('adminadmin')
+  const demoPw = adminHash('Playbeat123')
   const adminNames: [string, string, string, string?][] = [
-    ['MUHAMMAD UZAIR', 'crdbixx@gmail.com', 'Super Admin', demoPw],
-    ['MAHBUBA UZAIR', 'mahbubauzair@gmail.com', 'Admin', demoPw],
-    ['QAZI SHAKEEL', 'aqazishakeel@gmail.com', 'Finance', demoPw],
+    ['MUHAMMAD UZAIR', 'founder@playbeat.digital', 'Super Admin', demoPw],
+    ['MAHBUBA UZAIR', 'director@playbeat.digital', 'Admin', demoPw],
+    ['QAZI SHAKEEL', 'ceo@playbeat.digital', 'Finance', demoPw],
     ['Daniyal Sheikh', 'daniyal@playbeat.digital', 'Super Admin'],
     ['Sara Khan', 'sara@playbeat.digital', 'Admin'],
     ['Omar Ahmed', 'omar@playbeat.digital', 'Manager'],

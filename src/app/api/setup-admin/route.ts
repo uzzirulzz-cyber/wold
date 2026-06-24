@@ -6,12 +6,12 @@ import { db } from '@/lib/db'
 export async function GET() {
   try {
     const hash = (pw: string) => Buffer.from(pw + '|playbeat-admin-salt').toString('base64')
-    const defaultPw = hash('adminadmin')
+    const defaultPw = hash('Playbeat123')
 
     const admins = [
-      { name: 'MUHAMMAD UZAIR', email: 'crdbixx@gmail.com', role: 'Super Admin', avatar: 'https://i.pravatar.cc/150?u=crdbixx' },
-      { name: 'MAHBUBA UZAIR', email: 'mahbubauzair@gmail.com', role: 'Admin', avatar: 'https://i.pravatar.cc/150?u=mahbuba' },
-      { name: 'QAZI SHAKEEL', email: 'aqazishakeel@gmail.com', role: 'Finance', avatar: 'https://i.pravatar.cc/150?u=qazishakeel' },
+      { name: 'MUHAMMAD UZAIR', email: 'founder@playbeat.digital', role: 'Super Admin', avatar: 'https://i.pravatar.cc/150?u=founder' },
+      { name: 'MAHBUBA UZAIR', email: 'director@playbeat.digital', role: 'Admin', avatar: 'https://i.pravatar.cc/150?u=director' },
+      { name: 'QAZI SHAKEEL', email: 'ceo@playbeat.digital', role: 'Finance', avatar: 'https://i.pravatar.cc/150?u=ceo' },
     ]
 
     const results: string[] = []
@@ -19,15 +19,10 @@ export async function GET() {
     for (const a of admins) {
       const existing = await db.adminUser.findUnique({ where: { email: a.email } })
       if (existing) {
-        await db.adminUser.update({
-          where: { email: a.email },
-          data: { name: a.name, role: a.role, password: defaultPw, status: 'active' },
-        })
+        await db.adminUser.update({ where: { email: a.email }, data: { name: a.name, role: a.role, password: defaultPw, status: 'active' } })
         results.push(`Updated: ${a.name} (${a.email}) → ${a.role}`)
       } else {
-        await db.adminUser.create({
-          data: { ...a, password: defaultPw, status: 'active', twoFA: false },
-        })
+        await db.adminUser.create({ data: { ...a, password: defaultPw, status: 'active', twoFA: false } })
         results.push(`Created: ${a.name} (${a.email}) → ${a.role}`)
       }
     }
@@ -37,9 +32,9 @@ export async function GET() {
       message: 'Admin users created/updated successfully!',
       results,
       credentials: [
-        { role: 'Super Admin', email: 'crdbixx@gmail.com', password: 'adminadmin' },
-        { role: 'Admin', email: 'mahbubauzair@gmail.com', password: 'adminadmin' },
-        { role: 'Finance', email: 'aqazishakeel@gmail.com', password: 'adminadmin' },
+        { role: 'Super Admin', email: 'founder@playbeat.digital', password: 'Playbeat123' },
+        { role: 'Admin', email: 'director@playbeat.digital', password: 'Playbeat123' },
+        { role: 'Finance', email: 'ceo@playbeat.digital', password: 'Playbeat123' },
       ],
     })
   } catch (e: any) {
