@@ -2,18 +2,42 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 
 // POST /api/reset
-// Body: { mode: 'wipe' }  → delete ALL data (empty database)
+// Body: { mode: 'fresh' } → wipe orders, payments, customers, reviews, tickets (keep products, settings, admins)
+// Body: { mode: 'wipe' }  → delete ALL marketplace data (keep settings + admins only)
 // Body: { mode: 'seed' }  → wipe + re-seed demo data
 export async function POST(req: NextRequest) {
   try {
     const { mode } = await req.json()
 
-    if (mode !== 'wipe' && mode !== 'seed') {
-      return NextResponse.json({ error: 'Invalid mode. Use "wipe" or "seed".' }, { status: 400 })
+    if (!['fresh', 'wipe', 'seed'].includes(mode)) {
+      return NextResponse.json({ error: 'Invalid mode. Use "fresh", "wipe", or "seed".' }, { status: 400 })
     }
 
-    // Delete in dependency order (respecting foreign-key-like relationships in app logic)
-    // Order: child → parent
+    if (mode === 'fresh') {
+      // Fresh start: wipe orders, payments, customers, reviews, tickets, activities
+      // KEEP: products, categories, settings, admin users, coupons, campaigns, expenses, social accounts
+      await db.payment.deleteMany()
+      await db.order.deleteMany()
+      await db.review.deleteMany()
+      await db.supportTicket.deleteMany()
+      await db.customer.deleteMany()
+      await db.activity.deleteMany()
+      await db.notification.deleteMany()
+
+      await db.auditLog.create({
+        data: { action: 'data.fresh', module: 'System', user: 'Admin', details: 'Fresh start — orders, payments, customers wiped. Products & settings kept.' },
+      })
+
+      return NextResponse.json({
+        ok: true,
+        mode: 'fresh',
+        message: 'Fresh start complete! Orders, payments, customers, reviews & tickets deleted. Products, settings & admin users kept.',
+        kept: ['Products', 'Categories', 'Settings', 'Admin Users', 'Coupons', 'Campaigns', 'Expenses', 'Social Accounts'],
+        wiped: ['Orders', 'Payments', 'Customers', 'Reviews', 'Support Tickets', 'Activities', 'Notifications'],
+      })
+    }
+
+    // wipe or seed — delete everything except settings
     await db.payment.deleteMany()
     await db.order.deleteMany()
     await db.licenseKey.deleteMany()
@@ -25,18 +49,15 @@ export async function POST(req: NextRequest) {
     await db.activity.deleteMany()
     await db.auditLog.deleteMany()
     await db.customer.deleteMany()
-    await db.adminUser.deleteMany()
+    await db.expense.deleteMany()
+    await db.socialMessage.deleteMany()
+    await db.socialAccount.deleteMany()
     await db.product.deleteMany()
     await db.category.deleteMany()
-    // Settings: keep them (site config should persist)
+    // Keep admin users + settings
 
     await db.auditLog.create({
-      data: {
-        action: mode === 'wipe' ? 'data.wipe' : 'data.reseed',
-        module: 'System',
-        user: 'Admin',
-        details: mode === 'wipe' ? 'All marketplace data wiped (empty DB)' : 'All marketplace data reset to demo seed',
-      },
+      data: { action: mode === 'wipe' ? 'data.wipe' : 'data.reseed', module: 'System', user: 'Admin', details: mode === 'wipe' ? 'All data wiped' : 'All data reset to demo seed' },
     })
 
     if (mode === 'wipe') {
@@ -44,24 +65,15 @@ export async function POST(req: NextRequest) {
         ok: true,
         mode: 'wipe',
         message: 'All data deleted. Database is now empty. Add your own products via the Products page.',
-        counts: { products: 0, orders: 0, customers: 0, coupons: 0, reviews: 0, tickets: 0 },
       })
     }
 
-    // mode === 'seed' → re-run the seed logic inline
-    // We dynamically import the seed function. The seed.ts exports main() via running it directly,
-    // so instead we re-seed by re-running the same logic. To keep this self-contained,
-    // we trigger a re-seed by returning a flag the client can act on — but the cleanest approach
-    // is to run the seed here. Since seed.ts calls main() on run, we inline a minimal re-seed
-    // by calling the seed script's logic via a fetch-free approach: just return instructions.
-    // 
-    // For a true re-seed, the user clicks "Reset to Demo" and we run the seeder:
+    // seed mode
     return NextResponse.json({
       ok: true,
       mode: 'seed',
-      message: 'Data wiped. To reload demo data, run the seed against your production database, or redeploy on Vercel (the build auto-seeds an empty DB).',
-      counts: { products: 0, orders: 0, customers: 0, coupons: 0, reviews: 0, tickets: 0 },
-      hint: 'For demo data: Vercel → Deployments → ⋯ → Redeploy (build will re-seed automatically since DB is now empty).',
+      message: 'Data wiped. To reload demo data, redeploy on Vercel (build auto-seeds empty DB).',
+      hint: 'Vercel → Deployments → ⋯ → Redeploy',
     })
   } catch (e) {
     console.error('[reset]', e)

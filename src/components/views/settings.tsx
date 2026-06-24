@@ -760,16 +760,17 @@ function RegionSection({ get, set }: { get: (k: string) => string; set: (k: stri
 /* ---------- Data Management (reset / reseed) ---------- */
 function DataManagementSection() {
   const qc = useQueryClient()
+  const [confirmFresh, setConfirmFresh] = useState(false)
   const [confirmWipe, setConfirmWipe] = useState(false)
   const [confirmSeed, setConfirmSeed] = useState(false)
 
   const resetMut = useMutation({
-    mutationFn: (mode: 'wipe' | 'seed') =>
+    mutationFn: (mode: 'fresh' | 'wipe' | 'seed') =>
       fetch('/api/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode }) }).then((r) => r.json()),
     onSuccess: (data) => {
-      // Invalidate all data queries so the UI reflects the empty/reseeded state
       qc.invalidateQueries()
       toast.success(data.message || 'Reset complete', { description: data.hint })
+      setConfirmFresh(false)
       setConfirmWipe(false)
       setConfirmSeed(false)
     },
@@ -778,21 +779,25 @@ function DataManagementSection() {
 
   return (
     <div className="space-y-4">
-      <SectionTitle icon={RotateCcw} title="Data Management" desc="Reset your marketplace data — wipe demo content or restore sample data" />
+      <SectionTitle icon={RotateCcw} title="Data Management" desc="Reset your marketplace data — start fresh, wipe all, or restore demo" />
 
-      {/* Current state info */}
-      <div className="rounded-xl border border-blue-500/30 bg-blue-500/5 p-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 text-white">
-            <AlertTriangle className="h-4 w-4" />
-          </div>
+      {/* Option 0: Fresh Start (recommended) */}
+      <div className="rounded-xl border-2 border-emerald-500/30 bg-emerald-500/5 p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-sm font-semibold">Your site is live with demo data</p>
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/20 text-emerald-600 text-xs font-bold">✨</span>
+              Fresh Start (Recommended)
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              The database currently contains sample products (Games, Gift Cards, AI Tools, etc.), 120 demo orders, 48 demo customers,
-              and demo coupons/reviews. Use the options below to reset before adding your own real products.
+              Wipes <strong>orders, payments, customers, reviews, tickets & notifications</strong>.
+              <strong> Keeps</strong> your products, settings, admin users, coupons, campaigns, expenses & social accounts.
+              Perfect for going live — your products stay, demo transactions are cleared.
             </p>
           </div>
+          <Button size="sm" className="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white" onClick={() => setConfirmFresh(true)} disabled={resetMut.isPending}>
+            <RotateCcw className="mr-2 h-4 w-4" /> Fresh Start
+          </Button>
         </div>
       </div>
 
@@ -801,16 +806,16 @@ function DataManagementSection() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 text-xs font-bold">1</span>
-              Wipe all data (go live with your own products)
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-red-500/10 text-red-600 text-xs font-bold">⚠</span>
+              Wipe ALL Data
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Deletes <strong>all</strong> products, orders, customers, coupons, reviews, tickets, and admin users.
-              Settings (site name, currency, theme) are kept. After wiping, add your own products via the Products page.
+              Deletes <strong>everything</strong> — products, orders, customers, coupons, reviews, tickets, expenses, social accounts.
+              Only settings & admin users are kept.
             </p>
           </div>
           <Button variant="destructive" size="sm" className="shrink-0" onClick={() => setConfirmWipe(true)} disabled={resetMut.isPending}>
-            <RotateCcw className="mr-2 h-4 w-4" /> Wipe All Data
+            <RotateCcw className="mr-2 h-4 w-4" /> Wipe All
           </Button>
         </div>
       </div>
@@ -820,12 +825,11 @@ function DataManagementSection() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 text-xs font-bold">2</span>
-              Reset to demo data (re-seed)
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 text-xs font-bold">↻</span>
+              Reset to Demo Data
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Wipes everything, then reloads the original demo data (38 products, 120 orders, 48 customers, etc.).
-              Useful if you experimented and want to start over with sample content.
+              Wipes everything, then redeploy on Vercel to auto-seed demo data (38 products, 120 orders, etc.).
             </p>
           </div>
           <Button variant="outline" size="sm" className="shrink-0" onClick={() => setConfirmSeed(true)} disabled={resetMut.isPending}>
@@ -838,14 +842,37 @@ function DataManagementSection() {
       <div className="rounded-xl border border-border bg-muted/30 p-4">
         <p className="text-sm font-semibold">📋 How to make this site truly yours</p>
         <ol className="mt-2 space-y-1.5 text-xs text-muted-foreground">
-          <li><strong>1.</strong> Click <em>"Wipe All Data"</em> above to clear demo content.</li>
-          <li><strong>2.</strong> Go to <strong>Products → Add Product</strong> and add your real digital products (games, gift cards, AI tools, etc.).</li>
-          <li><strong>3.</strong> Set prices in PKR — the currency is already configured for Pakistan.</li>
-          <li><strong>4.</strong> Update <strong>Settings → General</strong> with your real business name, support email, etc.</li>
-          <li><strong>5.</strong> Configure <strong>Settings → Payment Gateways</strong> (enable JazzCash/Easypaisa for local payments).</li>
-          <li><strong>6.</strong> Optional: connect your custom domain (playbeat.digital) in the Vercel dashboard.</li>
+          <li><strong>1.</strong> Click <em>"Fresh Start"</em> above to clear demo orders, payments & customers (keeps your products).</li>
+          <li><strong>2.</strong> Go to <strong>Products → Add Product</strong> and add your real digital products with images.</li>
+          <li><strong>3.</strong> Set prices in PKR — 1 Month, 3 Months, 6 Months, 1 Year durations.</li>
+          <li><strong>4.</strong> Customers must sign up to buy — guest checkout is disabled.</li>
+          <li><strong>5.</strong> Update <strong>Settings → General</strong> with your real business name, support email.</li>
+          <li><strong>6.</strong> Configure <strong>Settings → Payment Gateways</strong> (Stripe + Bank Alfalah).</li>
         </ol>
       </div>
+
+      {/* Fresh Start confirmation */}
+      {confirmFresh && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-card p-6 shadow-2xl">
+            <div className="mb-3 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500"><RotateCcw className="h-5 w-5" /></div>
+              <h3 className="text-base font-bold">Fresh Start?</h3>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              This will delete all <strong>orders, payments, customers, reviews, tickets & notifications</strong>.
+              Your <strong>products, settings, admin users, coupons, expenses & social accounts will be kept</strong>.
+            </p>
+            <p className="mt-2 text-sm font-medium text-emerald-600">This is the recommended way to go live.</p>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={() => setConfirmFresh(false)} disabled={resetMut.isPending}>Cancel</Button>
+              <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={() => resetMut.mutate('fresh')} disabled={resetMut.isPending}>
+                {resetMut.isPending ? 'Starting fresh...' : 'Yes, Fresh Start'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Wipe confirmation */}
       {confirmWipe && (
