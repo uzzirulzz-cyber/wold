@@ -13,6 +13,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useCustomerAuth } from '@/lib/customer-auth'
+import { useCart } from '@/lib/cart-store'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
@@ -31,13 +32,14 @@ export function StorefrontHeader() {
   const pathname = usePathname()
   const router = useRouter()
   const { user, wishlist, loading, fetchMe, clearSession } = useCustomerAuth()
+  const { count: cartCount, fetchCart } = useCart()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [q, setQ] = useState('')
   const tapCountRef = useRef<number[]>([])
 
-  // Fetch current user on mount
-  useEffect(() => { fetchMe() }, [fetchMe])
+  // Fetch current user + cart on mount
+  useEffect(() => { fetchMe(); fetchCart() }, [fetchMe, fetchCart])
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
   const wishlistCount = wishlist.length
@@ -153,20 +155,18 @@ export function StorefrontHeader() {
             </Link>
 
             {/* Cart */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative hidden sm:flex"
+            <Link
+              href={user ? '/cart' : '/login'}
+              className="relative hidden h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-yellow-500 sm:flex"
               aria-label="Cart"
-              onClick={() => {
-                toast.info('Cart coming soon', { description: 'Checkout will be enabled in the next release.' })
-              }}
             >
               <ShoppingCart className="h-5 w-5" />
-              <Badge className="absolute -right-1 -top-1 h-5 min-w-[1.25rem] justify-center px-1 pb-gradient-brand text-[10px] font-bold text-white">
-                0
-              </Badge>
-            </Button>
+              {cartCount > 0 && (
+                <Badge className="absolute -right-1 -top-1 h-5 min-w-[1.25rem] justify-center px-1 pb-gradient-brand text-[10px] font-bold text-white">
+                  {cartCount}
+                </Badge>
+              )}
+            </Link>
 
             {/* Auth: logged in → profile dropdown; logged out → signup/login buttons */}
             {!loading && user ? (

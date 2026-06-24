@@ -281,6 +281,21 @@ model SocialMessage {
   @@index([platform])
 }
 
+model Cart {
+  id          String   @id @default(cuid())
+  customerId  String
+  productId   String
+  productName String
+  productType String
+  duration    String   @default("1 Month")
+  price       Float
+  quantity    Int      @default(1)
+  image       String?
+  createdAt   DateTime @default(now())
+
+  @@index([customerId])
+}
+
 model Setting {
   id    String @id
   value String

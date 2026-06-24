@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import { formatPKR } from '@/lib/currency'
 import { useCustomerAuth } from '@/lib/customer-auth'
+import { useCart } from '@/lib/cart-store'
 import { cn } from '@/lib/utils'
 
 export type StorefrontProduct = {
@@ -83,6 +84,7 @@ export function ProductCard({
 }) {
   const router = useRouter()
   const { user, wishlist, toggleWishlist } = useCustomerAuth()
+  const { addItem } = useCart()
   const imgs = parseImages(product.images)
   const cover = imgs[0] || `https://picsum.photos/seed/${product.id || product.slug}/600/400`
   const hasDiscount =
@@ -93,15 +95,25 @@ export function ProductCard({
 
   const isWishlisted = wishlist.includes(product.id)
 
-  const onAddToCart = () => {
+  const onAddToCart = async () => {
     if (!user) {
       toast.info('Please sign in to buy products', { description: 'You need an account to checkout.' })
       router.push('/login')
       return
     }
-    toast.success('Added to cart', {
-      description: `${product.name} — ${formatPKR(product.price)}`,
+    const ok = await addItem({
+      productId: product.id,
+      productName: product.name,
+      productType: product.type,
+      duration: '1 Month',
+      price: product.price,
+      image: cover,
     })
+    if (ok) {
+      toast.success('Added to cart', { description: `${product.name} — ${formatPKR(product.price)}` })
+    } else {
+      toast.error('Failed to add to cart')
+    }
   }
 
   const onBuyNow = (duration: string, price: number) => {
