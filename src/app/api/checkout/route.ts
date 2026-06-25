@@ -9,12 +9,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
-    // Get Stripe secret key from DB (server-side only)
+    // Get Stripe secret key + Connect account ID from DB (server-side only)
     const secKeyRow = await db.setting.findUnique({ where: { id: 'stripe.secretKey' } })
     const pubKeyRow = await db.setting.findUnique({ where: { id: 'stripe.publishableKey' } })
+    const acctRow = await db.setting.findUnique({ where: { id: 'stripe.accountId' } })
 
     const secretKey = secKeyRow?.value || ''
     const publishableKey = pubKeyRow?.value || ''
+    const stripeAccountId = acctRow?.value || '' // Stripe Connect account ID (acct_xxx)
 
     if (!secretKey) {
       return NextResponse.json({ error: 'Stripe not configured' }, { status: 500 })
@@ -47,12 +49,18 @@ export async function POST(req: NextRequest) {
     }
 
     // Create Stripe Payment Intent via API
+    // For Stripe Connect: add Stripe-Account header so payment is routed to connected account
+    const stripeHeaders: Record<string, string> = {
+      'Authorization': `Bearer ${secretKey}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    }
+    if (stripeAccountId) {
+      stripeHeaders['Stripe-Account'] = stripeAccountId
+    }
+
     const stripeRes = await fetch('https://api.stripe.com/v1/payment_intents', {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${secretKey}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
+      headers: stripeHeaders,
       body: new URLSearchParams({
         'amount': String(amount),
         'currency': 'pkr',
@@ -62,6 +70,7 @@ export async function POST(req: NextRequest) {
         'metadata[productId]': productId,
         'metadata[duration]': duration,
         'metadata[customerEmail]': customerEmail || '',
+        ...(stripeAccountId ? { 'metadata[stripeAccountId]': stripeAccountId } : {}),
       }),
     })
 
@@ -82,8 +91,10 @@ export async function POST(req: NextRequest) {
         amount: Number(price),
         currency: 'PKR',
         publishableKey,
+        stripeAccountId, // Stripe Connect account ID (for Stripe.js)
         clientSecret: stripeData.client_secret,
         paymentIntentId: stripeData.id,
+        connectEnabled: Boolean(stripeAccountId),
         timestamp: new Date().toISOString(),
       },
     })

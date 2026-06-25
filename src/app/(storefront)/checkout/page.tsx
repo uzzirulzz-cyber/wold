@@ -68,8 +68,12 @@ function CheckoutContent() {
       if (!res.ok) { toast.error(data.error || 'Failed to initiate payment'); setProcessing(false); return }
       setSession(data.session)
 
-      // Initialize Stripe with the publishable key
-      const stripe = (window as any).Stripe(data.session.publishableKey)
+      // Initialize Stripe with the publishable key + Stripe Connect account ID
+      const stripeOpts: any = {}
+      if (data.session.stripeAccountId) {
+        stripeOpts.stripeAccount = data.session.stripeAccountId
+      }
+      const stripe = (window as any).Stripe(data.session.publishableKey, stripeOpts)
       setStripeInstance(stripe)
 
       // Create payment element

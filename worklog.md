@@ -893,3 +893,29 @@ Stage Summary:
   2. https://playbeat.digital/api/webhooks/stripe — for Stripe
 - Orders are now created upfront in the DB when checkout starts, so webhook callbacks can find them.
 - On payment success: order → completed, payment → paid, license keys → assigned automatically.
+
+---
+Task ID: 36
+Agent: Main (orchestrator)
+Task: Configure Stripe Connect account from setup link
+
+Work Log:
+- Decoded Stripe Connect account ID from setup link: acct_1Tm57tK7C5LJOPCN
+- Updated /api/setup-payments to store Stripe Connect account ID + webhook secret + connectEnabled flag
+- Updated /api/checkout (Stripe) to:
+  * Read stripe.accountId from DB settings
+  * Add Stripe-Account header to Payment Intent API call (routes payment to connected account)
+  * Include stripeAccountId in response (for Stripe.js frontend)
+  * Add metadata[stripeAccountId] to payment intent
+- Updated /checkout frontend to pass stripeAccount option to Stripe.js init (needed for Connect)
+- Applied all Stripe Connect settings to production Neon DB directly:
+  * stripe.publishableKey, stripe.secretKey, stripe.signingSecret, stripe.webhookSecret
+  * stripe.accountId: acct_1Tm57tK7C5LJOPCN
+  * stripe.connectEnabled: true
+- Lint clean. Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- Stripe Connect account (acct_1Tm57tK7C5LJOPCN) is now configured on production.
+- Payments via Stripe will be routed to the connected account.
+- Webhook URL for Stripe Dashboard: https://playbeat.digital/api/webhooks/stripe
+- Stripe Connect setup link: https://connect.stripe.com/d/setup/e/_UlcMRghD1RsGxNtEKWEFnMTv1e/YWNjdF8xVG01N3RLN0M1TEpPUENO/dd29154336a71ceb4
