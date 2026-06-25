@@ -101,7 +101,7 @@ export default function LoginPage() {
                   />
                 </div>
               </div>
-              <Button type="submit" className="w-full pb-gradient-brand shadow-lg" disabled={loading}>
+              <Button type="submit" className="w-full pb-btn-blue py-3" disabled={loading}>
                 {loading ? 'Signing in...' : 'Sign In'} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </form>

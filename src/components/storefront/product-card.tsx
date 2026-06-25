@@ -297,8 +297,7 @@ export function ProductCard({
           <Button
             size="sm"
             onClick={onAddToCart}
-            className="h-8 flex-1 gap-1 rounded-lg border border-border bg-background/60 text-xs font-semibold text-foreground hover:bg-accent"
-            variant="outline"
+            className="h-8 flex-1 gap-1 pb-btn-blue text-[10px]"
           >
             <ShoppingCart className="h-3.5 w-3.5" />
             Add to Cart
@@ -306,7 +305,7 @@ export function ProductCard({
           <Button
             size="sm"
             onClick={() => activeTier && onBuyNow(activeTier.label, activeTier.price)}
-            className="h-8 flex-1 gap-1 rounded-lg pb-gradient-brand text-xs font-semibold shadow-md hover:opacity-95"
+            className="h-8 flex-1 gap-1 pb-btn-pink text-[10px]"
           >
             Buy Now
           </Button>

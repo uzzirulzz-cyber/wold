@@ -226,7 +226,7 @@ function HeroSection({ section }: { section: StorefrontSection }) {
               <Link href="/games">
                 <Button
                   size="lg"
-                  className="gap-2 rounded-full bg-white text-foreground shadow-lg transition hover:scale-105 hover:bg-white/90"
+                  className="gap-2 pb-btn-blue px-8 py-3 text-sm"
                 >
                   {section.buttonText || 'Shop Now'}
                   <ArrowRight className="h-4 w-4" />
@@ -235,8 +235,7 @@ function HeroSection({ section }: { section: StorefrontSection }) {
               <Link href="/aitools">
                 <Button
                   size="lg"
-                  variant="outline"
-                  className="gap-2 rounded-full border-white/40 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+                  className="gap-2 pb-btn-teal px-8 py-3 text-sm"
                 >
                   <Brain className="h-4 w-4" />
                   Browse AI Tools

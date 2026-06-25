@@ -203,12 +203,12 @@ export function StorefrontHeader() {
             ) : !loading ? (
               <div className="hidden items-center gap-1.5 sm:flex">
                 <Link href="/login">
-                  <Button variant="ghost" size="sm" className="gap-1.5">
+                  <Button size="sm" className="gap-1.5 pb-btn-blue text-[10px]">
                     <LogIn className="h-4 w-4" /> Sign In
                   </Button>
                 </Link>
                 <Link href="/signup">
-                  <Button size="sm" className="gap-1.5 pb-gradient-brand">
+                  <Button size="sm" className="gap-1.5 pb-btn-green text-[10px]">
                     <UserPlus className="h-4 w-4" /> Sign Up
                   </Button>
                 </Link>

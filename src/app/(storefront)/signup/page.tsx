@@ -160,7 +160,7 @@ export default function SignupPage() {
                 </div>
               </div>
 
-              <Button type="submit" className="w-full pb-gradient-brand shadow-lg" disabled={loading}>
+              <Button type="submit" className="w-full pb-btn-green py-3" disabled={loading}>
                 {loading ? 'Creating account...' : 'Create Account'} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </form>

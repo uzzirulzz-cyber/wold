@@ -320,3 +320,186 @@
 .animate-marquee:hover {
   animation-play-state: paused;
 }
+
+/* ===== Glossy Gradient CTA Buttons (from design mockup) ===== */
+/* Each variant: top-to-bottom gradient, white uppercase text, glossy highlight, soft shadow */
+
+/* Blue — "SHOP NOW" */
+.pb-btn-blue {
+  background: linear-gradient(to bottom, #2196F3, #1976D2);
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(33, 150, 243, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  border: none;
+  transition: all 0.2s ease;
+}
+.pb-btn-blue:hover {
+  background: linear-gradient(to bottom, #1E88E5, #1565C0);
+  box-shadow: 0 6px 20px rgba(33, 150, 243, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+}
+
+/* Pink/Magenta — "BUY NOW" */
+.pb-btn-pink {
+  background: linear-gradient(to bottom, #E91E63, #C2185B);
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(233, 30, 99, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  border: none;
+  transition: all 0.2s ease;
+}
+.pb-btn-pink:hover {
+  background: linear-gradient(to bottom, #D81B60, #AD1457);
+  box-shadow: 0 6px 20px rgba(233, 30, 99, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+}
+
+/* Green — "CONTACT US" */
+.pb-btn-green {
+  background: linear-gradient(to bottom, #4CAF50, #388E3C);
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(76, 175, 80, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  border: none;
+  transition: all 0.2s ease;
+}
+.pb-btn-green:hover {
+  background: linear-gradient(to bottom, #43A047, #2E7D32);
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+}
+
+/* Purple — "LEARN MORE" */
+.pb-btn-purple {
+  background: linear-gradient(to bottom, #9C27B0, #7B1FA2);
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(156, 39, 176, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  border: none;
+  transition: all 0.2s ease;
+}
+.pb-btn-purple:hover {
+  background: linear-gradient(to bottom, #8E24AA, #6A1B9A);
+  box-shadow: 0 6px 20px rgba(156, 39, 176, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+}
+
+/* Deep Blue — "KNOW MORE" */
+.pb-btn-deepblue {
+  background: linear-gradient(to bottom, #3F51B5, #303F9F);
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(63, 81, 181, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  border: none;
+  transition: all 0.2s ease;
+}
+.pb-btn-deepblue:hover {
+  background: linear-gradient(to bottom, #3949AB, #283593);
+  box-shadow: 0 6px 20px rgba(63, 81, 181, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+}
+
+/* Dark Blue — "DOWNLOAD" */
+.pb-btn-darkblue {
+  background: linear-gradient(to bottom, #1A237E, #0D47A1);
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(26, 35, 126, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  border: none;
+  transition: all 0.2s ease;
+}
+.pb-btn-darkblue:hover {
+  background: linear-gradient(to bottom, #151B65, #0A3D87);
+  box-shadow: 0 6px 20px rgba(26, 35, 126, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+}
+
+/* Black — "CLICK HERE" */
+.pb-btn-black {
+  background: linear-gradient(to bottom, #212121, #000000);
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+  border: none;
+  transition: all 0.2s ease;
+}
+.pb-btn-black:hover {
+  background: linear-gradient(to bottom, #1A1A1A, #0A0A0A);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.2);
+  transform: translateY(-1px);
+}
+
+/* Orange — "READ MORE" / "OPTIONS" */
+.pb-btn-orange {
+  background: linear-gradient(to bottom, #FF9800, #F57C00);
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(255, 152, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  border: none;
+  transition: all 0.2s ease;
+}
+.pb-btn-orange:hover {
+  background: linear-gradient(to bottom, #F57C00, #EF6C00);
+  box-shadow: 0 6px 20px rgba(255, 152, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+}
+
+/* Bright Orange/Red — "OPTIONS" */
+.pb-btn-redorange {
+  background: linear-gradient(to bottom, #FF5722, #E64A19);
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(255, 87, 34, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  border: none;
+  transition: all 0.2s ease;
+}
+.pb-btn-redorange:hover {
+  background: linear-gradient(to bottom, #F4511E, #D84315);
+  box-shadow: 0 6px 20px rgba(255, 87, 34, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+}
+
+/* Teal — "SUBSCRIBE" */
+.pb-btn-teal {
+  background: linear-gradient(to bottom, #009688, #00796B);
+  color: #fff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 150, 136, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  border: none;
+  transition: all 0.2s ease;
+}
+.pb-btn-teal:hover {
+  background: linear-gradient(to bottom, #00897B, #00695C);
+  box-shadow: 0 6px 20px rgba(0, 150, 136, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+}

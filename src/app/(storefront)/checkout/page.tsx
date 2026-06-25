@@ -121,7 +121,7 @@ function CheckoutContent() {
               <div className="flex justify-between py-1"><span className="text-muted-foreground">Payment:</span><span className="font-medium capitalize">{session?.paymentMethod || 'card'}</span></div>
             </div>
             <div className="mt-6 flex flex-col gap-3">
-              <Button className="w-full pb-gradient-brand gap-2" onClick={goHome}>
+              <Button className="w-full pb-btn-green gap-2 py-3" onClick={goHome}>
                 <Home className="h-4 w-4" /> Go to Home
               </Button>
               <div className="grid grid-cols-2 gap-3">
@@ -219,7 +219,7 @@ function CheckoutContent() {
                   </div>
                 </div>
 
-                <Button className="w-full pb-gradient-brand gap-2" onClick={handlePaybostPay} disabled={processing}>
+                <Button className="w-full pb-btn-orange gap-2 py-3" onClick={handlePaybostPay} disabled={processing}>
                   {processing ? <><Loader2 className="h-4 w-4 animate-spin" /> Processing... </> : <><Lock className="h-4 w-4" /> Pay {formatPKR(total)} via {methodLabels[selectedGateway]}</>}
                 </Button>
               </div>

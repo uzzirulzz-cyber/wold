@@ -1217,3 +1217,37 @@ Stage Summary:
 - Mutations properly detect API errors and show the real error message to the admin.
 - UI refreshes immediately after any mutation (staleTime: 0 + refetch).
 - Prisma unique constraint violations (duplicate slug) show a friendly message instead of a generic 500.
+
+---
+Task ID: 45
+Agent: Main (orchestrator)
+Task: Replace website buttons with glossy gradient CTA buttons from user's design mockup
+
+Work Log:
+- Analyzed user's button design mockup: 10 glossy gradient CTA buttons (blue, pink, green, purple, deep blue, dark blue, black, orange, teal, red-orange) with white uppercase text, rounded corners, glossy highlight, soft shadow.
+- Added 10 glossy button CSS classes to globals.css:
+  * pb-btn-blue (Shop Now — #2196F3 → #1976D2)
+  * pb-btn-pink (Buy Now — #E91E63 → #C2185B)
+  * pb-btn-green (Contact Us / Go to Home — #4CAF50 → #388E3C)
+  * pb-btn-purple (Learn More — #9C27B0 → #7B1FA2)
+  * pb-btn-deepblue (Know More — #3F51B5 → #303F9F)
+  * pb-btn-darkblue (Download — #1A237E → #0D47A1)
+  * pb-btn-black (Click Here — #212121 → #000000)
+  * pb-btn-orange (Read More / Pay — #FF9800 → #F57C00)
+  * pb-btn-redorange (Options — #FF5722 → #E64A19)
+  * pb-btn-teal (Subscribe / Browse AI Tools — #009688 → #00796B)
+  * All: uppercase, font-weight 700, letter-spacing, rounded 10px, inset highlight, colored shadow, hover lift effect.
+- Applied glossy buttons across the storefront:
+  * Hero section: Shop Now = blue glossy, Browse AI Tools = teal glossy (was white/outline)
+  * Product cards: Add to Cart = blue glossy, Buy Now = pink glossy (was outline/red-gradient)
+  * Checkout: Pay button = orange glossy, Go to Home = green glossy (was red-gradient)
+  * Header: Sign In = blue glossy, Sign Up = green glossy (was ghost/red-gradient)
+  * Login page: Sign In button = blue glossy
+  * Signup page: Create Account = green glossy
+- Browser-verified: hero buttons render with glossy gradients, product card buttons are blue/pink glossy. VLM confirmed.
+- Lint clean. Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- All storefront CTA buttons now use the glossy gradient design from the user's mockup.
+- Consistent design language: uppercase text, rounded corners, glossy highlight, colored shadows, hover lift.
+- Color mapping: blue=Shop/Add to Cart, pink=Buy Now, green=Sign Up/Go Home, teal=Browse/Subscribe, orange=Pay.
