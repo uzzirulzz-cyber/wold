@@ -1,9 +1,8 @@
 import { PrismaClient } from '@prisma/client'
 
-// Ensure DATABASE_URL is available (Vercel sometimes doesn't pass it to seed)
-if (!process.env.DATABASE_URL && process.env.POSTGRES_URL) {
-  process.env.DATABASE_URL = process.env.POSTGRES_URL
-}
+// Hardcoded fallback — ensures seed works even if Vercel env vars fail
+const FALLBACK_DB_URL = 'postgresql://neondb_owner:npg_SJ4s0UBuAEpi@ep-crimson-shadow-ainlmwon-pooler.c-4.us-east-1.aws.neon.tech/neondb?sslmode=require'
+process.env.DATABASE_URL = process.env.DATABASE_URL || FALLBACK_DB_URL
 
 const db = new PrismaClient({
   datasources: {
