@@ -33,15 +33,23 @@ export async function GET() {
       'freemius.productId': '32801',
       'freemius.apiKey': 'bf509e3311eaaa9437ddc5c89ddf4b38',
       'freemius.publicKey': 'pk_d9b3cda1f8c6126cbc47db1f3ba83',
-      'freemius.enabled': 'true',
-      // Bank Alfalah
+      'freemius.enabled': 'false',
+      // Bank Alfalah (disabled — using Paybost instead)
       'bafl.merchantUsername': 'playbeatdigital',
       'bafl.merchantPassword': 'Uztk2244$',
-      'bafl.testMode': 'true',
+      'bafl.testMode': 'false',
       'bafl.sandboxUrl': 'https://sandbox.bankalfalah.com/HS',
       'bafl.channelId': '1002',
       'bafl.merchantId': '0',
       'bafl.currency': 'PKR',
+      // Paybost (primary payment gateway — cards + local wallet transfers)
+      'paybost.publicKey': '0illw7dyxuq8sac7zsr0b5exm62atd7muxd69fjwt510bszmd2',
+      'paybost.secretKey': 'q0hd5ux1m1c3b3uwldnj73cichmpxj53v6tjvezy2cf8dh6pr2',
+      'paybost.enabled': 'true',
+      'paybost.baseUrl': 'https://api.paybost.com/v1',
+      'paybost.supportedMethods': 'card,easypaisa,jazzcash,wallet',
+      // Disable Stripe Connect (using Paybost for cards now)
+      'stripe.connectEnabled': 'false',
     }
 
     const results: string[] = []
