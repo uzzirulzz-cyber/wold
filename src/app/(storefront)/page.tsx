@@ -6,6 +6,7 @@ import { Sparkles, ArrowRight, Gamepad2, Brain } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { SectionRenderer, type StorefrontSection } from '@/components/storefront/section-renderer'
+import { ProductCard } from '@/components/storefront/product-card'
 import type { StorefrontProduct } from '@/components/storefront/product-card'
 
 type HomepageData = {
@@ -25,6 +26,7 @@ export default function StorefrontHomepage() {
 
   const sections = data?.sections ?? []
   const hasSections = sections.length > 0
+  const hasProducts = (data?.products?.length ?? 0) > 0 || (data?.featured?.length ?? 0) > 0
 
   return (
     <>
@@ -41,8 +43,7 @@ export default function StorefrontHomepage() {
         </div>
       )}
 
-      {!isLoading && !isError && !hasSections && <ComingSoon />}
-
+      {/* Show sections if they exist, otherwise show products directly */}
       {!isLoading && !isError && hasSections && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -86,6 +87,59 @@ export default function StorefrontHomepage() {
           )}
         </motion.div>
       )}
+
+      {/* Fallback: no sections configured but products exist — show products directly */}
+      {!isLoading && !isError && !hasSections && hasProducts && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+          {/* Hero banner */}
+          <section className="relative overflow-hidden pb-glass border-b border-border/60">
+            <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 text-center">
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl pb-gradient-brand shadow-xl">
+                  <Gamepad2 className="h-8 w-8 text-navy" />
+                </div>
+                <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                  Welcome to <span className="pb-gradient-text">Playbeat.Digital</span>
+                </h1>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Pakistan&apos;s premier digital marketplace — instant delivery, best prices in PKR
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-3">
+                  <Link href="/games"><Button className="pb-gradient-brand">Browse Games</Button></Link>
+                  <Link href="/aitools"><Button variant="outline">AI Tools</Button></Link>
+                </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* Featured products */}
+          {(data?.featured?.length ?? 0) > 0 && (
+            <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+              <h2 className="mb-4 text-xl font-bold">Featured Products</h2>
+              <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {data?.featured?.slice(0, 8).map((p, i) => (
+                  <ProductCard key={p.id} product={p} index={i} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* All products */}
+          {(data?.products?.length ?? 0) > 0 && (
+            <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+              <h2 className="mb-4 text-xl font-bold">All Products</h2>
+              <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {data?.products?.map((p, i) => (
+                  <ProductCard key={p.id} product={p} index={i} />
+                ))}
+              </div>
+            </section>
+          )}
+        </motion.div>
+      )}
+
+      {/* True empty state — no sections AND no products */}
+      {!isLoading && !isError && !hasSections && !hasProducts && <ComingSoon />}
     </>
   )
 }
