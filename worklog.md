@@ -919,3 +919,38 @@ Stage Summary:
 - Payments via Stripe will be routed to the connected account.
 - Webhook URL for Stripe Dashboard: https://playbeat.digital/api/webhooks/stripe
 - Stripe Connect setup link: https://connect.stripe.com/d/setup/e/_UlcMRghD1RsGxNtEKWEFnMTv1e/YWNjdF8xVG01N3RLN0M1TEpPUENO/dd29154336a71ceb4
+
+---
+Task ID: 37
+Agent: Main (orchestrator)
+Task: Configure all 3 Stripe keys (restricted, publishable, secret)
+
+Work Log:
+- User provided 3 Stripe keys:
+  * Restricted key (rk_test_51TMvD1...CKjoGy) — for limited-scope API operations
+  * Publishable key (pk_test_51TMvD1...YVw) — for frontend Stripe.js
+  * Secret key (sk_test_51TMvD1...9U5iKc) — for backend Payment Intent creation
+- Applied all 3 keys to production Neon DB directly (verified all stored correctly):
+  * stripe.publishableKey (107 chars)
+  * stripe.secretKey (107 chars)
+  * stripe.restrictedKey (107 chars) — NEW
+  * stripe.accountId: acct_1Tm57tK7C5LJOPCN
+  * stripe.connectEnabled: true
+  * stripe.testMode: true
+- Updated /api/setup-payments to store the restricted key + testMode flag
+- Updated /api/checkout PUT (verify) to:
+  * Prefer restricted key for payment verification (least privilege)
+  * Fall back to secret key if restricted key not available
+  * Add Stripe-Account header for Connect
+  * Auto-update order status to completed + paid when verification succeeds
+  * Create Payment record on successful verification
+- Lint clean. Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- All 3 Stripe keys configured on production:
+  * rk_test — used for payment verification (least privilege)
+  * pk_test — used by Stripe.js on the frontend
+  * sk_test — used for Payment Intent creation
+- Stripe Connect account: acct_1Tm57tK7C5LJOPCN (payments routed to connected account)
+- Test mode: ON (using test keys — replace with live keys when ready for real payments)
+- Verification flow now auto-completes orders on successful payment confirmation.

@@ -109,12 +109,23 @@ export async function PUT(req: NextRequest) {
   try {
     const { paymentIntentId } = await req.json()
 
-    const secKeyRow = await db.setting.findUnique({ where: { id: 'stripe.secretKey' } })
-    if (!secKeyRow?.value) return NextResponse.json({ error: 'Stripe not configured' }, { status: 500 })
+    // Prefer restricted key for verification (least privilege), fall back to secret key
+    const rkRow = await db.setting.findUnique({ where: { id: 'stripe.restrictedKey' } })
+    const skRow = await db.setting.findUnique({ where: { id: 'stripe.secretKey' } })
+    const acctRow = await db.setting.findUnique({ where: { id: 'stripe.accountId' } })
+    const apiKey = rkRow?.value || skRow?.value || ''
+    const stripeAccountId = acctRow?.value || ''
 
-    // Retrieve payment intent from Stripe
+    if (!apiKey) return NextResponse.json({ error: 'Stripe not configured' }, { status: 500 })
+
+    // Retrieve payment intent from Stripe (with Connect account header if configured)
+    const verifyHeaders: Record<string, string> = {
+      'Authorization': `Bearer ${apiKey}`,
+    }
+    if (stripeAccountId) verifyHeaders['Stripe-Account'] = stripeAccountId
+
     const stripeRes = await fetch(`https://api.stripe.com/v1/payment_intents/${paymentIntentId}`, {
-      headers: { 'Authorization': `Bearer ${secKeyRow.value}` },
+      headers: verifyHeaders,
     })
 
     const stripeData = await stripeRes.json()
@@ -124,6 +135,33 @@ export async function PUT(req: NextRequest) {
     }
 
     const verified = stripeData.status === 'succeeded'
+
+    // If verified, update the order in DB
+    if (verified && stripeData.metadata?.orderId) {
+      try {
+        const order = await db.order.findFirst({ where: { orderNumber: stripeData.metadata.orderId } })
+        if (order && order.paymentStatus !== 'paid') {
+          await db.order.update({
+            where: { id: order.id },
+            data: { status: 'completed', paymentStatus: 'paid', paymentMethod: 'stripe', updatedAt: new Date() },
+          })
+          await db.payment.create({
+            data: {
+              orderId: order.id,
+              orderNumber: order.orderNumber,
+              gateway: 'Stripe',
+              method: 'card',
+              amount: stripeData.amount / 100,
+              currency: 'PKR',
+              status: 'success',
+              transactionId: paymentIntentId,
+            },
+          })
+        }
+      } catch (e) {
+        console.log('[checkout.verify] Order update (might exist):', e instanceof Error ? e.message : e)
+      }
+    }
 
     return NextResponse.json({
       ok: verified,
