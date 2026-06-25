@@ -87,7 +87,7 @@ export function ProductCard({
   showTrendingBadge?: boolean
 }) {
   const router = useRouter()
-  const { user, wishlist, toggleWishlist } = useCustomerAuth()
+  const { user, wishlist, toggleWishlist, loading: authLoading } = useCustomerAuth()
   const { addItem } = useCart()
   const imgs = parseImages(product.images)
   const cover = imgs[0] || `https://picsum.photos/seed/${product.id || product.slug}/600/400`
@@ -100,6 +100,7 @@ export function ProductCard({
   const isWishlisted = wishlist.includes(product.id)
 
   const onAddToCart = async () => {
+    if (authLoading) { toast.info('Loading your session...'); return }
     if (!user) {
       toast.info('Please sign in to buy products', { description: 'You need an account to checkout.' })
       router.push('/login')
@@ -122,6 +123,7 @@ export function ProductCard({
   }
 
   const onBuyNow = (duration: string, price: number) => {
+    if (authLoading) { toast.info('Loading your session...'); return }
     if (!user) {
       toast.info('Please sign in to buy products', { description: 'You need an account to checkout.' })
       router.push('/login')

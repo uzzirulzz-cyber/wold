@@ -2,8 +2,10 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { Sparkles, ArrowRight, Gamepad2, Brain } from 'lucide-react'
+import { Sparkles, ArrowRight, Gamepad2, Brain, CheckCircle2, X } from 'lucide-react'
 import Link from 'next/link'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { Suspense, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { SectionRenderer, type StorefrontSection } from '@/components/storefront/section-renderer'
 import { ProductCard } from '@/components/storefront/product-card'
@@ -18,6 +20,53 @@ type HomepageData = {
   error?: string
 }
 
+function OrderSuccessBanner() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const orderId = searchParams.get('orderId')
+  const status = searchParams.get('status')
+  const shouldShow = Boolean(orderId && status === 'success')
+  const [show, setShow] = useState(shouldShow)
+
+  useEffect(() => {
+    if (!shouldShow) return
+    // Auto-hide after 12 seconds
+    const t = setTimeout(() => setShow(false), 12000)
+    // Clean the URL (remove query params) after showing
+    const t2 = setTimeout(() => router.replace('/'), 13000)
+    return () => { clearTimeout(t); clearTimeout(t2) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shouldShow, router])
+
+  if (!show || !orderId || status !== 'success') return null
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      className="fixed left-1/2 top-4 z-50 w-[95%] max-w-lg -translate-x-1/2"
+    >
+      <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/95 p-4 text-white shadow-2xl backdrop-blur">
+        <CheckCircle2 className="h-8 w-8 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold">Payment Successful!</p>
+          <p className="text-xs text-white/90">
+            Order ID: <span className="font-mono font-bold">{orderId}</span> — check your email for details.
+          </p>
+        </div>
+        <button
+          onClick={() => { setShow(false); router.replace('/') }}
+          className="shrink-0 rounded-lg p-1 text-white/80 transition hover:bg-white/20 hover:text-white"
+          aria-label="Dismiss"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+    </motion.div>
+  )
+}
+
 export default function StorefrontHomepage() {
   const { data, isLoading, isError } = useQuery<HomepageData>({
     queryKey: ['storefront-homepage'],
@@ -30,6 +79,10 @@ export default function StorefrontHomepage() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <OrderSuccessBanner />
+      </Suspense>
+
       {isLoading && <HomepageSkeleton />}
 
       {!isLoading && isError && (

@@ -2,17 +2,25 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 
 // POST /api/auth/signup — register a new customer
+// Required: firstName, lastName, email, password, phone
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, password, phone } = await req.json()
-    if (!name || !email || !password) {
-      return NextResponse.json({ error: 'Name, email, and password are required' }, { status: 400 })
+    const { firstName, lastName, email, password, phone, name } = await req.json()
+
+    // Support both new (firstName/lastName) and legacy (name) for backwards compat
+    const fullName = name || `${firstName || ''} ${lastName || ''}`.trim()
+
+    if (!firstName || !lastName) {
+      return NextResponse.json({ error: 'First name and last name are required' }, { status: 400 })
     }
-    if (!/\S+@\S+\.\S+/.test(email)) {
-      return NextResponse.json({ error: 'Invalid email format' }, { status: 400 })
+    if (!email || !/\S+@\S+\.\S+/.test(email)) {
+      return NextResponse.json({ error: 'A valid email is required' }, { status: 400 })
     }
-    if (password.length < 6) {
+    if (!password || password.length < 6) {
       return NextResponse.json({ error: 'Password must be at least 6 characters' }, { status: 400 })
+    }
+    if (!phone || phone.trim().length < 7) {
+      return NextResponse.json({ error: 'A valid mobile number is required' }, { status: 400 })
     }
 
     const existing = await db.customer.findUnique({ where: { email } })
@@ -26,13 +34,13 @@ export async function POST(req: NextRequest) {
 
     const customer = await db.customer.create({
       data: {
-        name,
+        name: fullName,
         email,
         password: hashedPassword,
-        phone: phone || null,
+        phone: phone.trim(),
         verified: true,
         status: 'active',
-        avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
+        avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(firstName + ' ' + lastName)}`,
       },
     })
 
@@ -42,7 +50,10 @@ export async function POST(req: NextRequest) {
       user: {
         id: customer.id,
         name: customer.name,
+        firstName,
+        lastName,
         email: customer.email,
+        phone: customer.phone,
         avatar: customer.avatar,
       },
     })

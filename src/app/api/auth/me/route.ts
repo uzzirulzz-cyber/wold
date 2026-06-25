@@ -8,7 +8,9 @@ export async function GET(req: Request) {
     const match = cookie.match(/pb-session=([^;]+)/)
     if (!match) return NextResponse.json({ user: null })
 
-    const decoded = Buffer.from(match[1], 'base64').toString('utf-8')
+    // Cookie value may be URL-encoded (e.g. %3D for '=' padding) — decode first
+    const rawValue = decodeURIComponent(match[1])
+    const decoded = Buffer.from(rawValue, 'base64').toString('utf-8')
     const { id } = JSON.parse(decoded)
 
     const customer = await db.customer.findUnique({ where: { id } })
