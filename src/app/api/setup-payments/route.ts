@@ -22,6 +22,19 @@ export async function GET() {
       'stripe.accountId': accountId,
       'stripe.connectEnabled': 'true',
       'stripe.testMode': 'true',
+      // Stripe subscription (recurring billing)
+      'stripe.subscription.productId': 'prod_0KxBDl589O8KAxCG1alJgiA6',
+      'stripe.subscription.priceId': 'price_0KxBDm589O8KAxCGMgG7scjb',
+      'stripe.subscription.name': 'Starter Subscription',
+      'stripe.subscription.amount': '1200',
+      'stripe.subscription.currency': 'usd',
+      'stripe.subscription.interval': 'month',
+      // Freemius (alternative license/payment platform)
+      'freemius.productId': '32801',
+      'freemius.apiKey': 'bf509e3311eaaa9437ddc5c89ddf4b38',
+      'freemius.publicKey': 'pk_d9b3cda1f8c6126cbc47db1f3ba83',
+      'freemius.enabled': 'true',
+      // Bank Alfalah
       'bafl.merchantUsername': 'playbeatdigital',
       'bafl.merchantPassword': 'Uztk2244$',
       'bafl.testMode': 'true',

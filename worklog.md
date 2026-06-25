@@ -954,3 +954,34 @@ Stage Summary:
 - Stripe Connect account: acct_1Tm57tK7C5LJOPCN (payments routed to connected account)
 - Test mode: ON (using test keys — replace with live keys when ready for real payments)
 - Verification flow now auto-completes orders on successful payment confirmation.
+
+---
+Task ID: 38
+Agent: Main (orchestrator)
+Task: Configure Stripe subscription + Freemius + push pending commits
+
+Work Log:
+- Pushed 4 pending commits to GitHub k2 repo using new PAT (ghp_1dFr2xQJ25P2...):
+  * eee33f6 — all 38 products real images
+  * a1b2c3d — payment webhook endpoints
+  * f4b1a8a — Stripe Connect account config
+  * fe8bf1a — all 3 Stripe keys (rk/pk/sk)
+- Stored Stripe subscription config on production Neon DB:
+  * stripe.subscription.productId: prod_0KxBDl589O8KAxCG1alJgiA6
+  * stripe.subscription.priceId: price_0KxBDm589O8KAxCGMgG7scjb
+  * stripe.subscription.name: Starter Subscription ($12/month)
+  * stripe.subscription.amount: 1200, currency: usd, interval: month
+- Stored Freemius config on production Neon DB:
+  * freemius.productId: 32801
+  * freemius.apiKey: bf509e33...4b38
+  * freemius.publicKey: pk_d9b3cda1f8c6126cbc47db1f3ba83
+  * freemius.enabled: true
+- Updated /api/setup-payments to include subscription + Freemius settings
+- Created /api/checkout/subscription endpoint — creates Stripe Checkout Session for recurring subscription billing (mode=subscription, uses price_0KxBDm589O8KAxCGMgG7scjb)
+- Lint clean. Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- All pending commits now on GitHub (4a57262..fe8bf1a → pushed).
+- Stripe subscription configured — recurring billing ready via /api/checkout/subscription.
+- Freemius configured as alternative payment/license platform (productId 32801).
+- Production DB has complete payment config: Stripe (3 keys + Connect + subscription), BAFL, Freemius.
