@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils'
 import {
   LayoutTemplate, Monitor, Tablet, Smartphone, Eye, Save, Upload, GripVertical, Pencil,
   Image as ImageIcon, Layers, Flame, Trophy, Zap, Grid3x3, Quote, HelpCircle, Navigation,
-  Sparkles, Bell, MousePointerClick, Trash2, Plus, X, Star,
+  Sparkles, Bell, MousePointerClick, Trash2, Plus, X, Star, Globe,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
@@ -61,6 +61,7 @@ const PALETTE: SectionDef[] = [
   { type: 'sliders', label: 'Sliders', icon: Layers, desc: 'Auto-rotating image carousel', gradient: 'from-blue-500 to-cyan-500' },
   { type: 'featured', label: 'Featured Products', icon: Star, desc: 'Highlighted product grid', gradient: 'from-orange-500 to-amber-500' },
   { type: 'trending', label: 'Trending', icon: Flame, desc: 'Hot products this week', gradient: 'from-red-500 to-rose-500' },
+  { type: 'trending-worldwide', label: 'Trending Worldwide', icon: Globe, desc: 'Popular streaming apps — Netflix, Prime, Disney+', gradient: 'from-red-500 via-orange-500 to-yellow-500' },
   { type: 'bestvalue', label: 'Best Value', icon: Trophy, desc: 'Top deals & bundles', gradient: 'from-emerald-500 to-teal-500' },
   { type: 'flash', label: 'Flash Deals', icon: Zap, desc: 'Time-limited offers', gradient: 'from-amber-500 to-yellow-500' },
   { type: 'categories', label: 'Categories', icon: Grid3x3, desc: 'Browse by category', gradient: 'from-blue-500 to-indigo-500' },
@@ -502,6 +503,7 @@ function SectionPreview({ section }: { section: EnabledSection }) {
       )
     case 'featured':
     case 'trending':
+    case 'trending-worldwide':
     case 'bestvalue':
     case 'flash':
       return (
@@ -606,11 +608,13 @@ function SectionEditor({ section, onSave }: { section: EnabledSection; onSave: (
         return <Field label="Text"><Input value={form.title || ''} onChange={(e) => set('title', e.target.value)} /></Field>
       case 'featured':
       case 'trending':
+      case 'trending-worldwide':
       case 'bestvalue':
       case 'flash':
         return (
           <>
             <Field label="Section Title"><Input value={form.title || ''} onChange={(e) => set('title', e.target.value)} /></Field>
+            <Field label="Subtitle"><Input value={form.subtitle || ''} onChange={(e) => set('subtitle', e.target.value)} placeholder="Popular streaming apps loved by millions" /></Field>
             <Field label="Product Count">
               <Select value={String(form.productCount || 6)} onValueChange={(v) => set('productCount', Number(v))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>

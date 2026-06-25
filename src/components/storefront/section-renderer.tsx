@@ -310,6 +310,70 @@ function HeroSection({ section }: { section: StorefrontSection }) {
   )
 }
 
+/* ---------- Trending Worldwide (streaming apps) ---------- */
+function TrendingWorldwideSection({ section, data }: { section: StorefrontSection; data: StorefrontData }) {
+  // Filter trending products that are streaming-related (Netflix, Prime Video, Disney+, etc.)
+  const streamingKeywords = ['netflix', 'prime video', 'disney', 'hbo', 'crunchyroll', 'spotify', 'youtube', 'ullu', 'chaupal', 'amazon prime']
+  const allProducts = [...(data.trending || []), ...(data.products || []), ...(data.featured || [])]
+  const seen = new Set<string>()
+  const streamingProducts = allProducts.filter((p) => {
+    if (seen.has(p.id)) return false
+    const name = p.name.toLowerCase()
+    if (streamingKeywords.some((kw) => name.includes(kw))) {
+      seen.add(p.id)
+      return true
+    }
+    return false
+  }).slice(0, section.productCount || 8)
+
+  if (streamingProducts.length === 0) return null
+
+  return (
+    <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* Section header with gradient banner */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="mb-6 overflow-hidden rounded-2xl border border-border/60 pb-glass"
+      >
+        <div className="relative bg-gradient-to-r from-red-500/10 via-orange-500/10 to-yellow-500/10 p-6">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-red-500/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-yellow-500/15 blur-3xl" />
+          <div className="relative flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 text-white shadow-lg">
+              <Flame className="h-6 w-6" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+                {section.title || 'Trending Worldwide'}
+              </h2>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {section.subtitle || 'Popular streaming apps loved by millions worldwide'}
+              </p>
+            </div>
+            {/* Globe icon indicating worldwide */}
+            <div className="hidden shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 sm:flex">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              Live Worldwide
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Product grid */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {streamingProducts.map((p, i) => (
+          <ProductCard key={p.id} product={p} index={i} showTrendingBadge />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 /* ---------- Product grid (featured / trending / bestvalue / flash / sliders / popups) ---------- */
 function ProductGridSection({
   section,
@@ -540,6 +604,8 @@ export function SectionRenderer({
       return <NavigationSection section={section} />
     case 'hero':
       return <HeroSection section={section} />
+    case 'trending-worldwide':
+      return <TrendingWorldwideSection section={section} data={data} />
     case 'featured':
       return (
         <ProductGridSection

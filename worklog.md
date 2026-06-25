@@ -1105,3 +1105,35 @@ Stage Summary:
 - All products have actual prices, real images, SEO descriptions, and 30% discount.
 - Total inventory: 52 products (38 original + 14 from subscription.pk).
 - New products are featured + trending (appear first on storefront).
+
+---
+Task ID: 42
+Agent: Main (orchestrator)
+Task: Add "Trending Worldwide" section featuring popular streaming apps (Netflix, Prime Video, Disney+)
+
+Work Log:
+- Marked 15 streaming products as trending on production Neon DB:
+  * 4 Netflix products, 2 Prime Video, 1 Disney+, 1 HBO Max, 2 Crunchyroll, 2 Spotify, 1 YouTube Premium, 1 Ullu, 1 Chaupal
+- Added "Trending Worldwide" section to homepage.sections (inserted after hero, before featured):
+  * id: sec-trending-worldwide
+  * type: trending-worldwide
+  * title: "Trending Worldwide"
+  * subtitle: "Popular streaming apps loved by millions — Netflix, Prime Video, Disney+ & more"
+  * productCount: 8
+- Created TrendingWorldwideSection component in section-renderer.tsx:
+  * Filters products by streaming keywords (netflix, prime video, disney, hbo, crunchyroll, spotify, youtube, ullu, chaupal)
+  * Gradient banner header with Flame icon + "Live Worldwide" pulse badge
+  * Responsive product grid (2/3/4 cols) with trending badges
+  * Decorative gradient blobs (red/orange/yellow)
+- Added 'trending-worldwide' to SectionRenderer switch case
+- Added 'Trending Worldwide' to homepage builder PALETTE (with Globe icon)
+- Added 'trending-worldwide' to SectionPreview + SectionEditor (title, subtitle, productCount fields)
+- Imported Globe icon from lucide-react
+- Verified production API: section present + 15 streaming products trending (Netflix, Prime Video, Disney+, HBO Max, Crunchyroll, Spotify, YouTube)
+- Lint clean. Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- "Trending Worldwide" section now appears on the storefront homepage (after hero, before featured).
+- Features popular streaming apps: Netflix, Prime Video, Disney+, HBO Max, Crunchyroll, Spotify, YouTube Premium, Ullu, Chaupal.
+- Section has a gradient banner with "Live Worldwide" pulse indicator.
+- Admin can edit the section title/subtitle/product count in Homepage Builder.
