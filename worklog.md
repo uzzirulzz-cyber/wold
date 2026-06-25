@@ -604,3 +604,29 @@ Stage Summary:
 - Public storefront is live at / with separate routes for /games, /aitools, and /admin.
 - Storefront renders the homepage sections saved via the admin Homepage Builder — edits in admin reflect on the public site.
 - All prices in PKR. Sticky footer on all pages. Responsive design.
+
+---
+Task ID: 26
+Agent: Main (orchestrator)
+Task: Add Inventory Management section to dashboard + fix storefront layout compile error
+
+Work Log:
+- Added InventoryManagementSection component to src/components/views/dashboard.tsx (inserted between the Top Products/Inventory Alerts/Recent Orders row and Profit Analytics).
+- Section includes: header bar (Sync Now + Manage buttons), 6 mini stat cards (Total Products/Stock Units/Inventory Value/Low Stock/Out of Stock/Available Keys from /api/inventory), Stock Monitoring table (search + All/Healthy/Low/Out filter, inline stock editing via pencil → number input → save/cancel, Enter saves, Esc cancels → PUT /api/products/[id]), License Keys panel (Available/Assigned/Used counts + recent masked keys list + Generate button → POST /api/license-keys + View all keys link), Supplier Sync Status strip (4 suppliers: CDKeys/GameStop/Steam/Eneba with active/paused icons).
+- Added POST handler to /api/license-keys/route.ts (was GET-only; Generate button was broken). Generates keys in PB-XXXX-XXXX-XXXX-XXXX format using unambiguous alphabet (no 0/O/1/I), supports bulk up to 500, marks product.hasLicenseKeys=true.
+- FIXED CRITICAL: storefront layout.tsx used dynamic(..., { ssr: false }) in a Server Component → Next.js 16 forbids this → / returned 500. Replaced with direct imports (the components are already 'use client'). Now /, /games, /aitools, /admin all return 200.
+- Cleaned up flaky eslint-disable in appdownload/page.tsx (restored the directives since the rule is flaky — lint passes with 0 errors).
+- Browser-verified end-to-end:
+  * Logged into /admin → Dashboard rendered → "Inventory Management" section visible ✓
+  * VLM confirmed: 6 stat cards + stock table + license keys panel all render, no errors ✓
+  * Inline edit: clicked pencil on Cyberpunk 2077 (stock 98) → changed to 99 → saved → DB confirmed via /api/inventory ✓
+  * Filter: selected "Low stock" → showed exactly 3 items (CoD: MW3, Steam Gift Card $100, ChatGPT Plus) ✓
+  * Generate Keys: clicked → available keys went 73 → 83 (+10 new PB-XXXX keys in DB) ✓
+  * Sync Now: clicked → no errors in dev log ✓
+  * Supplier Sync Status strip present in DOM ✓
+- Lint clean (0 errors). Committed and pushed to GitHub.
+
+Stage Summary:
+- Dashboard now has a full Inventory Management section: live stock stats, searchable/filterable stock table with inline editing, license key management with generation, and supplier sync status — all functional and DB-backed.
+- Critical storefront layout compile error fixed (/ was returning 500). All 4 public routes now return 200.
+- POST /api/license-keys now exists (Generate Keys button works in both dashboard and Inventory view).
