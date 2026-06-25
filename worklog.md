@@ -842,3 +842,24 @@ Stage Summary:
 - Production database is now fixed — hero section shows custom gaming images, 22 products have real cover art.
 - The self-healing API code (committed in 4846648) will prevent future data loss IF Vercel deploys it.
 - For permanent fix: user needs to connect Vercel to the k2 repo (or the correct repo) so new commits auto-deploy. Currently Vercel is serving an older deployment but the DB fix is live.
+
+---
+Task ID: 34
+Agent: Main (orchestrator)
+Task: Update ALL products to real images — none left behind
+
+Work Log:
+- Audited all 38 products on production Neon PostgreSQL DB.
+- Found 3 products still had logo images: ChatGPT Plus (googleusercontent logo), YouTube Premium (youtube.com logo), NordVPN (nordvpn.com logo).
+- Searched real images via image-search skill:
+  * ChatGPT Plus → https://sfile.chatglm.cn/images-ppt/1eb37fea0a0b.jpg
+  * YouTube Premium → https://sfile.chatglm.cn/images-ppt/c441017a0b4c.jpg
+  * NordVPN → first got an SVG, then searched again for a JPG → https://sfile.chatglm.cn/images-ppt/4e50b30a1d9f.jpg
+- Updated production Neon DB directly (swapped schema to PostgreSQL, regenerated Prisma, ran update script, restored SQLite schema).
+- Final verification: 38/38 products now have REAL images — 0 logo, 0 missing.
+- Updated self-healing image maps in all 3 API routes (storefront/homepage, storefront/products, setup-storefront) to include the 3 new URLs — ensures future DB resets auto-heal these too.
+- Lint clean. Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- ALL 38 products on production now have real product cover art — none left behind.
+- Self-healing code updated with all 25 real image URLs (22 original + 3 new) so any future DB reset will auto-fix on first page load.

@@ -25,6 +25,9 @@ const REAL_PRODUCT_IMAGES: Record<string, string> = {
   'Midjourney Standard 1M': 'https://sfile.chatglm.cn/images-ppt/ae3953698f92.png',
   'Adobe Photoshop 2024': 'https://sfile.chatglm.cn/images-ppt/3dd419dfe7aa.jpg',
   'PlayStation $75': 'https://sfile.chatglm.cn/images-ppt/af8ad39bedef.jpeg',
+  'ChatGPT Plus 1 Month': 'https://sfile.chatglm.cn/images-ppt/1eb37fea0a0b.jpg',
+  'YouTube Premium 1M': 'https://sfile.chatglm.cn/images-ppt/c441017a0b4c.jpg',
+  'NordVPN 2Y Subscription': 'https://sfile.chatglm.cn/images-ppt/4e50b30a1d9f.jpg',
 }
 
 // Self-healing: fix product images in DB if they're missing real images
