@@ -805,3 +805,40 @@ Stage Summary:
   * Hero section images → /hero-gamer-setup.jpg + /hero-rgb-keyboard.jpg
   * 22 product images → real sfile.chatglm.cn URLs
 - No more data wiping on future deploys (prisma db push + seed removed from vercel.json buildCommand).
+
+---
+Task ID: 33
+Agent: Main (orchestrator)
+Task: Fix production database directly — changes weren't appearing because local dev uses SQLite, production uses Neon PostgreSQL (different databases)
+
+Root Cause (deeper):
+- Local dev uses a local SQLite file (db/custom.db) via Prisma client generated with provider="sqlite".
+- Production (Vercel) uses Neon PostgreSQL via schema.prod.prisma with provider="postgresql".
+- All my previous DB fixes (hero images, product images) went to the LOCAL SQLite DB, NOT the production Neon PostgreSQL DB.
+- Pushing to GitHub didn't help because Vercel isn't connected to the k2 repo for auto-deploy (no commit checks/statuses).
+- The production Vercel deployment already has the image files (/hero-gamer-setup.jpg returns 200), but the DB values were empty (imageUrl='').
+
+Fix Applied:
+1. Temporarily swapped prisma/schema.prisma → schema.prod.prisma (PostgreSQL provider).
+2. Ran prisma generate to create a PostgreSQL Prisma client.
+3. Ran a script that connects directly to the production Neon PostgreSQL DB and:
+   - Updated the hero section: imageUrl='/hero-gamer-setup.jpg', image2Url='/hero-rgb-keyboard.jpg'
+   - Updated 22 products with real sfile.chatglm.cn image URLs (Diablo, Roblox, Fortnite, Valorant, etc.)
+4. Restored the SQLite schema for local dev.
+5. Verified production API now returns correct hero images + product images.
+6. Verified image files are accessible on production (both return HTTP 200).
+
+Verification:
+- Production API (playbeat.digital/api/storefront/homepage):
+  * hero imageUrl: '/hero-gamer-setup.jpg' ✅
+  * hero image2Url: '/hero-rgb-keyboard.jpg' ✅
+  * 8 sections, 12 products, 8 featured, 6 trending ✅
+- Image files on production:
+  * /hero-gamer-setup.jpg → 200 ✅
+  * /hero-rgb-keyboard.jpg → 200 ✅
+- User should now see the cinematic hero with gaming background + RGB keyboard featured image on playbeat.digital.
+
+Stage Summary:
+- Production database is now fixed — hero section shows custom gaming images, 22 products have real cover art.
+- The self-healing API code (committed in 4846648) will prevent future data loss IF Vercel deploys it.
+- For permanent fix: user needs to connect Vercel to the k2 repo (or the correct repo) so new commits auto-deploy. Currently Vercel is serving an older deployment but the DB fix is live.
