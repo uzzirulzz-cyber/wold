@@ -1251,3 +1251,31 @@ Stage Summary:
 - All storefront CTA buttons now use the glossy gradient design from the user's mockup.
 - Consistent design language: uppercase text, rounded corners, glossy highlight, colored shadows, hover lift.
 - Color mapping: blue=Shop/Add to Cart, pink=Buy Now, green=Sign Up/Go Home, teal=Browse/Subscribe, orange=Pay.
+
+---
+Task ID: 46
+Agent: Main (orchestrator)
+Task: Update social media icons in footer with brand colors + correct URLs
+
+Work Log:
+- Updated SOCIAL_LINKS in footer.tsx with correct URLs:
+  * Facebook: https://facebook.com/playbeatdigital
+  * Instagram: https://instagram.com/playbeatdigital
+  * YouTube: https://youtube.com/@playbeatdigital
+  * TikTok: https://tiktok.com/@playbeatdigital
+  * WhatsApp: https://wa.me/923321579333
+- Redesigned social icons to match user's design mockup (circular, brand-colored, filled):
+  * Facebook: solid blue (#1877F2) circle
+  * Instagram: gradient (purple → red → orange) circle
+  * YouTube: solid red (#FF0000) circle
+  * TikTok: gradient (cyan → black → red) circle
+  * WhatsApp: solid green (#25D366) circle
+- Icons now: 40px circles (was 36px), filled with brand color (was outlined/border), white icon fill, ring-2 shadow, colored ring, hover lift + scale 1.1, tap scale 0.95.
+- Updated WhatsApp contact number: 0332 157 9333 (was 0339 000 5715).
+- Browser-verified: VLM confirmed all 5 icons are circular, brand-colored, filled.
+- Lint clean. Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- Footer social media icons now match the design mockup: circular, brand-colored, filled icons.
+- All 5 social links point to the correct Playbeat Digital accounts.
+- WhatsApp number updated to 0332 157 9333.

@@ -21,11 +21,11 @@ const PAYMENT_LOGOS = [
 ]
 
 const SOCIAL_LINKS = [
-  { icon: MessageCircle, href: 'https://wa.me/923390005715', label: 'WhatsApp', color: 'hover:bg-emerald-500' },
-  { icon: Facebook, href: 'https://www.facebook.com/playbeatdigital', label: 'Facebook', color: 'hover:bg-blue-600' },
-  { icon: Instagram, href: 'https://www.instagram.com/playbeatdigital/', label: 'Instagram', color: 'hover:bg-pink-600' },
-  { icon: Music2, href: 'https://www.tiktok.com/@playbeatdigital/', label: 'TikTok', color: 'hover:bg-slate-800' },
-  { icon: Youtube, href: 'https://www.youtube.com/@playbeatdigital1', label: 'YouTube', color: 'hover:bg-red-600' },
+  { icon: Facebook, href: 'https://facebook.com/playbeatdigital', label: 'Facebook', bg: 'bg-[#1877F2]', ring: 'ring-[#1877F2]/30' },
+  { icon: Instagram, href: 'https://instagram.com/playbeatdigital', label: 'Instagram', bg: 'bg-gradient-to-br from-[#833AB4] via-[#FD1D1D] to-[#FCB045]', ring: 'ring-[#E1306C]/30' },
+  { icon: Youtube, href: 'https://youtube.com/@playbeatdigital', label: 'YouTube', bg: 'bg-[#FF0000]', ring: 'ring-[#FF0000]/30' },
+  { icon: Music2, href: 'https://tiktok.com/@playbeatdigital', label: 'TikTok', bg: 'bg-gradient-to-br from-[#25F4EE] via-[#000000] to-[#FE2C55]', ring: 'ring-[#FE2C55]/30' },
+  { icon: MessageCircle, href: 'https://wa.me/923321579333', label: 'WhatsApp', bg: 'bg-[#25D366]', ring: 'ring-[#25D366]/30' },
 ]
 
 const QUICK_LINKS = [
@@ -67,20 +67,21 @@ export function StorefrontFooter() {
                 Pakistan&apos;s premier digital marketplace for game keys, software licenses, AI
                 tools, and gift cards. Instant delivery. Trusted by thousands.
               </p>
-              {/* Social Links */}
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              {/* Social Links — circular brand-colored icons */}
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 {SOCIAL_LINKS.map((s) => (
                   <motion.a
                     key={s.label}
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    whileHover={{ y: -2 }}
-                    className={`flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:text-white ${s.color}`}
+                    whileHover={{ y: -3, scale: 1.1 }}
+                    whileTap={{ scale: 0.95 }}
+                    className={`flex h-10 w-10 items-center justify-center rounded-full text-white shadow-lg ring-2 transition-all ${s.bg} ${s.ring} hover:shadow-xl`}
                     aria-label={s.label}
                     title={s.label}
                   >
-                    <s.icon className="h-4 w-4" />
+                    <s.icon className="h-5 w-5" fill="currentColor" />
                   </motion.a>
                 ))}
               </div>
@@ -126,13 +127,13 @@ export function StorefrontFooter() {
               <ul className="mt-4 space-y-3 text-sm text-slate-400">
                 <li>
                   <a
-                    href="https://wa.me/923390005715"
+                    href="https://wa.me/923321579333"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-start gap-2 transition-colors hover:text-emerald-500"
                   >
                     <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                    <span>WhatsApp: 0339 000 5715</span>
+                    <span>WhatsApp: 0332 157 9333</span>
                   </a>
                 </li>
                 <li>
