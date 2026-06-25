@@ -685,3 +685,36 @@ Stage Summary:
 - Hero section is now fully customized with the user's 2 uploaded pictures: gaming collage as full-bleed cinematic background, RGB keyboard as featured image cluster.
 - Admin can now upload/change both hero images directly in the Homepage Builder (file upload or URL) — no code changes needed for future image swaps.
 - The ImageField component is reusable and can be added to other section types (sliders, promo, categories) in the future.
+
+---
+Task ID: 29
+Agent: Main (orchestrator)
+Task: Product price dropdown + real product images for all products
+
+Work Log:
+- PRICE DROPDOWN: Replaced the 4-button pricing tier grid (1M/3M/6M/1Y) on the storefront ProductCard with a shadcn/ui Select dropdown:
+  * Live price display above dropdown shows the selected tier's price in PKR (updates on selection).
+  * Dropdown options show duration label + price (e.g., "1 Year  Rs 50,370").
+  * Add to Cart and Buy Now use the selected tier's duration + price.
+  * Single-tier products show a "fixed price" badge instead of the dropdown.
+  * SelectLabel groups options under "Select duration & price" header.
+  * Verified: selecting 1 Year on God of War card changed price from Rs 5,600 → Rs 50,370 instantly.
+- REAL PRODUCT IMAGES: Used the image-search skill (z-ai CLI) to fetch real product cover art for 22 of 23 products that previously had logo-only images:
+  * Searched sequentially (parallel requests overwhelmed the service) in 3 batches of 7-8 products each.
+  * Each search took ~90s; total ~25 min for 22 successful searches.
+  * Images re-hosted on ZAI OSS (sfile.chatglm.cn) — guaranteed embeddable, all return HTTP 200.
+  * Products updated: Diablo IV, Roblox, Fortnite, Valorant, Mobile Legends, Genshin Impact, Free Fire, PUBG Mobile, Spotify (Family + Premium), HBO Max, Amazon Prime, Netflix (1Y + 4K), Crunchyroll, Disney+, Perplexity, Grammarly, Claude, Midjourney, Adobe Photoshop, PlayStation gift card.
+  * NordVPN search failed 3× (service returned no results) — kept its existing NordVPN logo image.
+  * 15 products already had real images (Steam game headers, Steam/Apple/Google gift cards, Microsoft/Adobe/Kaspersky software box art, ChatGPT/YouTube official images) — unchanged.
+  * DB updated: each product's images field now has [new_real_image, ...existing_gallery].slice(0,3).
+- Browser-verified end-to-end:
+  * Storefront / : Featured products show real images (Cyberpunk game art, Steam gift card, CoD art, Midjourney AI art). VLM confirmed all images real and matching.
+  * /games : price dropdowns on all cards, selecting tier updates price live.
+  * /aitools : Claude, Midjourney, Grammarly show real product images.
+  * No broken images, no dev log errors.
+- Lint clean (0 errors). Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- All 38 products now have real product images (22 new via image-search, 15 already had real images, 1 kept logo).
+- Product cards now use a price dropdown (Select) for duration tiers instead of a 4-button grid — cleaner UX, live price updates.
+- Add to Cart / Buy Now use the selected tier's price.

@@ -2,10 +2,14 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Star, ShoppingCart, Flame, TrendingUp, Heart } from 'lucide-react'
+import { Star, ShoppingCart, Flame, TrendingUp, Heart, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import {
+  Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,
+} from '@/components/ui/select'
 import { toast } from 'sonner'
 import { formatPKR } from '@/lib/currency'
 import { useCustomerAuth } from '@/lib/customer-auth'
@@ -101,16 +105,17 @@ export function ProductCard({
       router.push('/login')
       return
     }
+    const tier = tiers[selTier] || tiers[0]
     const ok = await addItem({
       productId: product.id,
       productName: product.name,
       productType: product.type,
-      duration: '1 Month',
-      price: product.price,
+      duration: tier.label,
+      price: tier.price,
       image: cover,
     })
     if (ok) {
-      toast.success('Added to cart', { description: `${product.name} — ${formatPKR(product.price)}` })
+      toast.success('Added to cart', { description: `${product.name} — ${tier.label} — ${formatPKR(tier.price)}` })
     } else {
       toast.error('Failed to add to cart')
     }
@@ -125,6 +130,18 @@ export function ProductCard({
     const params = new URLSearchParams({ productId: product.id, name: product.name, duration, price: String(price), type: product.type })
     router.push(`/checkout?${params.toString()}`)
   }
+
+  // Build pricing tiers (only those with price > 0)
+  const tiers = [
+    { label: '1 Month', price: product.price, key: '1m' },
+    { label: '3 Months', price: product.price3m || 0, key: '3m' },
+    { label: '6 Months', price: product.price6m || 0, key: '6m' },
+    { label: '1 Year', price: product.price1y || 0, key: '1y' },
+  ].filter((t) => t.price > 0)
+
+  const [selTier, setSelTier] = useState(0)
+  const activeTier = tiers[selTier] || tiers[0]
+  const hasMultiTiers = tiers.length > 1
 
   const onToggleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault()
@@ -228,24 +245,50 @@ export function ProductCard({
           )}
         </div>
 
-        {/* Duration pricing tiers */}
-        <div className="mt-3 grid grid-cols-2 gap-1.5">
-          {([
-            { label: '1 Month', price: product.price, key: '1m' },
-            { label: '3 Months', price: product.price3m || 0, key: '3m' },
-            { label: '6 Months', price: product.price6m || 0, key: '6m' },
-            { label: '1 Year', price: product.price1y || 0, key: '1y' },
-          ] as const).filter((t) => t.price > 0).map((tier) => (
-            <button
-              key={tier.key}
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); onBuyNow(tier.label, tier.price) }}
-              className="group/tier flex flex-col items-center rounded-lg border border-border bg-background/40 px-2 py-1.5 text-center transition hover:border-primary hover:bg-primary/5"
-            >
-              <span className="text-[9px] font-medium uppercase text-muted-foreground">{tier.label}</span>
-              <span className="text-xs font-bold text-foreground pb-count">{formatPKR(tier.price)}</span>
-            </button>
-          ))}
-        </div>
+        {/* Price tier dropdown + live price */}
+        {activeTier ? (
+          <div className="mt-3 space-y-2">
+            {/* Live price display */}
+            <div className="flex items-baseline justify-between gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-base font-bold text-foreground pb-count">{formatPKR(activeTier.price)}</span>
+                {hasDiscount && (
+                  <span className="text-[11px] text-muted-foreground line-through">{formatPKR(product.comparePrice!)}</span>
+                )}
+              </div>
+              <span className="text-[10px] font-medium text-muted-foreground">{activeTier.label}</span>
+            </div>
+
+            {/* Duration dropdown */}
+            {hasMultiTiers ? (
+              <Select
+                value={String(selTier)}
+                onValueChange={(v) => setSelTier(Number(v))}
+              >
+                <SelectTrigger className="h-9 w-full rounded-lg border-border bg-background/60 text-xs">
+                  <SelectValue placeholder="Select duration" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectLabel className="text-[10px] uppercase">Select duration &amp; price</SelectLabel>
+                    {tiers.map((t, i) => (
+                      <SelectItem key={t.key} value={String(i)} className="text-xs">
+                        <span className="flex w-full items-center justify-between gap-3">
+                          <span className="font-medium">{t.label}</span>
+                          <span className="font-bold text-primary pb-count">{formatPKR(t.price)}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            ) : (
+              <div className="flex h-9 items-center justify-center rounded-lg border border-dashed border-border bg-background/40 text-[11px] font-medium text-muted-foreground">
+                {activeTier.label} · fixed price
+              </div>
+            )}
+          </div>
+        ) : null}
 
         {/* Action buttons */}
         <div className="mt-2.5 flex items-center gap-2">
@@ -260,7 +303,7 @@ export function ProductCard({
           </Button>
           <Button
             size="sm"
-            onClick={() => onBuyNow('1 Month', product.price)}
+            onClick={() => activeTier && onBuyNow(activeTier.label, activeTier.price)}
             className="h-8 flex-1 gap-1 rounded-lg pb-gradient-brand text-xs font-semibold shadow-md hover:opacity-95"
           >
             Buy Now
