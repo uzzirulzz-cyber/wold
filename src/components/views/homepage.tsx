@@ -51,6 +51,7 @@ type EnabledSection = {
   buttonText?: string
   bgColor?: string
   imageUrl?: string
+  image2Url?: string
   productCount?: number
   items?: { q: string; a: string }[]
 }
@@ -454,12 +455,23 @@ function SectionPreview({ section }: { section: EnabledSection }) {
       return (
         <div
           className="relative flex h-32 flex-col justify-center overflow-hidden rounded-xl p-5 text-white"
-          style={{ background: `linear-gradient(135deg, ${section.bgColor || '#ef4444'}, #f97316)` }}
+          style={section.imageUrl ? undefined : { background: `linear-gradient(135deg, ${section.bgColor || '#ef4444'}, #f97316)` }}
         >
-          <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10 blur-2xl" />
-          <p className="text-lg font-bold">{section.title || 'Hero Banner'}</p>
-          <p className="text-xs opacity-90">{section.subtitle || 'Subtitle goes here'}</p>
-          {section.buttonText && <span className="mt-2 w-fit rounded-md bg-white/20 px-3 py-1 text-xs font-semibold">{section.buttonText}</span>}
+          {section.imageUrl && (
+            <>
+              <img src={section.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/20" />
+            </>
+          )}
+          {!section.imageUrl && <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10 blur-2xl" />}
+          <div className="relative">
+            <p className="text-lg font-bold drop-shadow">{section.title || 'Hero Banner'}</p>
+            <p className="text-xs opacity-90 drop-shadow">{section.subtitle || 'Subtitle goes here'}</p>
+            {section.buttonText && <span className="mt-2 inline-block w-fit rounded-md bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur">{section.buttonText}</span>}
+          </div>
+          {section.image2Url && (
+            <img src={section.image2Url} alt="" className="absolute right-2 top-2 h-20 w-20 rounded-lg object-cover shadow-lg ring-1 ring-white/30" />
+          )}
         </div>
       )
     case 'announcement':
@@ -583,7 +595,10 @@ function SectionEditor({ section, onSave }: { section: EnabledSection; onSave: (
             <Field label="Subtitle"><Input value={form.subtitle || ''} onChange={(e) => set('subtitle', e.target.value)} placeholder="Up to 60% off everything" /></Field>
             <Field label="Button Text"><Input value={form.buttonText || ''} onChange={(e) => set('buttonText', e.target.value)} placeholder="Shop Now" /></Field>
             <Field label="Background Color"><div className="flex items-center gap-2"><input type="color" value={form.bgColor || '#ef4444'} onChange={(e) => set('bgColor', e.target.value)} className="h-9 w-12 rounded-md border border-border bg-transparent" /><Input value={form.bgColor || ''} onChange={(e) => set('bgColor', e.target.value)} /></div></Field>
-            <Field label="Image URL (optional)"><Input value={form.imageUrl || ''} onChange={(e) => set('imageUrl', e.target.value)} placeholder="https://..." /></Field>
+            <ImageField label="Background Image (full-bleed)" value={form.imageUrl || ''} onChange={(v) => set('imageUrl', v)} />
+            {section.type === 'hero' && (
+              <ImageField label="Featured Image (right cluster)" value={form.image2Url || ''} onChange={(v) => set('image2Url', v)} />
+            )}
           </>
         )
       case 'announcement':
@@ -669,6 +684,46 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div className="space-y-1.5">
       <Label>{label}</Label>
       {children}
+    </div>
+  )
+}
+
+/* Image field with upload-from-file + URL input. Stores as data URL or URL string. */
+function ImageField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const [uploading, setUploading] = useState(false)
+  const onFile = (file: File) => {
+    if (!file.type.startsWith('image/')) { toast.error('Please select an image file'); return }
+    if (file.size > 3 * 1024 * 1024) { toast.error('Image must be under 3MB'); return }
+    setUploading(true)
+    const reader = new FileReader()
+    reader.onload = () => { onChange(String(reader.result || '')); setUploading(false); toast.success('Image uploaded') }
+    reader.onerror = () => { setUploading(false); toast.error('Failed to read file') }
+    reader.readAsDataURL(file)
+  }
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      <div className="flex items-center gap-2">
+        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+          {value ? <img src={value} alt="" className="h-full w-full object-cover" /> : <ImageIcon className="m-auto mt-3 h-5 w-5 text-muted-foreground" />}
+        </div>
+        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="https://... or upload →" className="flex-1" />
+        <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium hover:bg-accent">
+          {uploading ? <span className="text-muted-foreground">…</span> : <><Upload className="h-3.5 w-3.5" /> Upload</>}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            disabled={uploading}
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.currentTarget.value = '' }}
+          />
+        </label>
+        {value && (
+          <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground hover:text-red-500" onClick={() => onChange('')}>
+            <X className="h-4 w-4" />
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

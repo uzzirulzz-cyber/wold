@@ -28,6 +28,7 @@ export type StorefrontSection = {
   buttonText?: string
   bgColor?: string
   imageUrl?: string
+  image2Url?: string
   productCount?: number
   items?: { q: string; a: string }[]
 }
@@ -151,24 +152,44 @@ function NavigationSection({ section }: { section: StorefrontSection }) {
 
 /* ---------- Hero ---------- */
 function HeroSection({ section }: { section: StorefrontSection }) {
+  const bgImg = section.imageUrl || ''
+  const featImg = section.image2Url || section.imageUrl || ''
+  const hasBg = Boolean(bgImg)
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="relative overflow-hidden rounded-3xl border border-border/60 pb-glass"
-        style={{ background: bgGradient(section.bgColor) }}
+        className="relative overflow-hidden rounded-3xl border border-border/60"
+        style={hasBg ? undefined : { background: bgGradient(section.bgColor) || 'linear-gradient(120deg,#ef4444,#f97316)' }}
       >
-        {/* Decorative blobs */}
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-orange-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+        {/* Full-bleed background image with cinematic gradient overlay */}
+        {hasBg && (
+          <>
+            <img
+              src={bgImg}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            {/* Multi-stop gradient overlay: dark on left for text legibility, fades right */}
+            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/30" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+            {/* Subtle brand tint at top */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500" />
+          </>
+        )}
+
+        {/* Decorative blobs (only when no bg image) */}
+        {!hasBg && (
+          <>
+            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-orange-500/20 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
+          </>
+        )}
 
         <div className="relative grid items-center gap-6 p-8 sm:p-12 lg:grid-cols-2">
           <div className="space-y-5">
-            {section.imageUrl && (
-              <img src={section.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-10" />
-            )}
             <motion.div
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
@@ -182,7 +203,7 @@ function HeroSection({ section }: { section: StorefrontSection }) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
-              className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl"
+              className="text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-5xl"
             >
               {section.title || 'Mega Sale'}
             </motion.h1>
@@ -191,7 +212,7 @@ function HeroSection({ section }: { section: StorefrontSection }) {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="max-w-md text-sm text-white/85 sm:text-base"
+                className="max-w-md text-sm text-white/90 drop-shadow sm:text-base"
               >
                 {section.subtitle}
               </motion.p>
@@ -205,7 +226,7 @@ function HeroSection({ section }: { section: StorefrontSection }) {
               <Link href="/games">
                 <Button
                   size="lg"
-                  className="gap-2 rounded-full bg-white text-foreground shadow-lg hover:bg-white/90"
+                  className="gap-2 rounded-full bg-white text-foreground shadow-lg transition hover:scale-105 hover:bg-white/90"
                 >
                   {section.buttonText || 'Shop Now'}
                   <ArrowRight className="h-4 w-4" />
@@ -215,16 +236,34 @@ function HeroSection({ section }: { section: StorefrontSection }) {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="gap-2 rounded-full border-white/40 bg-white/10 text-white hover:bg-white/20"
+                  className="gap-2 rounded-full border-white/40 bg-white/10 text-white backdrop-blur hover:bg-white/20"
                 >
                   <Brain className="h-4 w-4" />
                   Browse AI Tools
                 </Button>
               </Link>
             </motion.div>
+
+            {/* Trust badges row */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="flex flex-wrap items-center gap-4 pt-2 text-white/80"
+            >
+              <span className="flex items-center gap-1.5 text-xs">
+                <Zap className="h-3.5 w-3.5 text-yellow-400" /> Instant Delivery
+              </span>
+              <span className="flex items-center gap-1.5 text-xs">
+                <Star className="h-3.5 w-3.5 text-yellow-400" /> 4.9/5 (12k+)
+              </span>
+              <span className="flex items-center gap-1.5 text-xs">
+                <Gamepad2 className="h-3.5 w-3.5 text-orange-400" /> 38+ Products
+              </span>
+            </motion.div>
           </div>
 
-          {/* Hero image cluster */}
+          {/* Hero featured image cluster */}
           <div className="relative hidden lg:block">
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
@@ -232,12 +271,15 @@ function HeroSection({ section }: { section: StorefrontSection }) {
               transition={{ delay: 0.3, type: 'spring', stiffness: 100 }}
               className="relative mx-auto aspect-square w-full max-w-md"
             >
-              <div className="absolute inset-0 rounded-3xl bg-white/15 backdrop-blur-sm ring-1 ring-inset ring-white/20" />
+              <div className="absolute inset-0 rounded-3xl bg-white/15 backdrop-blur-sm ring-1 ring-inset ring-white/25" />
               <img
-                src={section.imageUrl || 'https://picsum.photos/seed/playbeat-hero/600/600'}
+                src={featImg}
                 alt=""
-                className="relative h-full w-full rounded-3xl object-cover mix-blend-luminosity"
+                className="relative h-full w-full rounded-3xl object-cover shadow-2xl"
               />
+              {/* Glow ring behind */}
+              <div className="absolute -inset-2 -z-10 rounded-3xl bg-gradient-to-br from-red-500/40 via-orange-500/30 to-yellow-500/40 blur-2xl" />
+
               <div className="absolute -bottom-4 -left-4 rounded-2xl bg-white p-3 shadow-xl">
                 <div className="flex items-center gap-2">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl pb-gradient-brand text-white">
