@@ -60,8 +60,13 @@ export async function POST(req: NextRequest) {
     })
     await db.auditLog.create({ data: { action: 'product.create', module: 'Products', user: 'Admin', details: `Created product: ${product.name}` } })
     return NextResponse.json({ product })
-  } catch (e) {
+  } catch (e: any) {
     console.error('[products.post]', e)
-    return NextResponse.json({ error: 'Failed to create product' }, { status: 500 })
+    const msg = e?.message || 'Failed to create product'
+    // Prisma unique constraint violation (slug conflict)
+    if (e?.code === 'P2002') {
+      return NextResponse.json({ error: 'A product with this name already exists. Try a different name.' }, { status: 409 })
+    }
+    return NextResponse.json({ error: msg }, { status: 500 })
   }
 }

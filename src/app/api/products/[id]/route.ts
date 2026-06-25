@@ -26,9 +26,14 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const product = await db.product.update({ where: { id }, data })
     await db.auditLog.create({ data: { action: 'product.update', module: 'Products', user: 'Admin', details: `Updated product: ${product.name}` } })
     return NextResponse.json({ product })
-  } catch (e) {
+  } catch (e: any) {
     console.error('[products.put]', e)
-    return NextResponse.json({ error: 'Failed to update' }, { status: 500 })
+    const msg = e?.message || 'Failed to update'
+    // Prisma unique constraint violation
+    if (e?.code === 'P2002') {
+      return NextResponse.json({ error: 'A product with this name/slug already exists.' }, { status: 409 })
+    }
+    return NextResponse.json({ error: msg }, { status: 500 })
   }
 }
 

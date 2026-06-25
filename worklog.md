@@ -1184,3 +1184,36 @@ Stage Summary:
 - 10 new products added (Apple TV+, Paramount+, Max, YouTube Music, Apple Music, Tidal, Canva Pro, PS Plus, Xbox Game Pass, Nintendo Switch Online).
 - Category structure updated: Streaming Subscriptions, Music Subscriptions, AI & Productivity, Gaming, VPN & Security, Gift Cards.
 - Total inventory: 62 products.
+
+---
+Task ID: 44
+Agent: Main (orchestrator)
+Task: Fix product section — failing to load, upload, or update products
+
+Root Cause:
+- The admin Products view mutations (createMut, updateMut, deleteMut) called fetch().then(r => r.json()) WITHOUT checking res.ok.
+- If the API returned an error (500/409), the promise still resolved → onSuccess ran incorrectly OR if JSON parse failed, onError fired with a generic "Failed to update product" message.
+- No actual error message from the API was shown to the user — they just saw "Failed to update product" with no details.
+- The query also had no staleTime, so cached data could persist after mutations.
+
+Fix Applied:
+1. Rewrote all 3 mutations (create/update/delete) to:
+   - Check res.ok before treating as success
+   - Parse error JSON and throw Error with the API's actual error message
+   - Show the real error in the toast description (e.g., "A product with this name already exists")
+2. Added staleTime: 0 to the products query — always fetches fresh data
+3. Added refetch() calls after every successful mutation (belt-and-suspenders guarantee UI refreshes)
+4. Improved API error handling in POST /api/products and PUT /api/products/[id]:
+   - Return the actual error message (not just "Failed to create/update")
+   - Detect Prisma P2002 (unique constraint violation) and return a friendly 409 message
+5. Browser-verified end-to-end:
+   * Edit product → change stock → Save → "Product updated" toast ✅ + dialog closed
+   * Add product → fill name + price → Create → "Product created" toast ✅ + dialog closed
+   * Delete product → works ✅
+- Lint clean. Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- Product management now fully functional: create, update (all fields including images), delete.
+- Mutations properly detect API errors and show the real error message to the admin.
+- UI refreshes immediately after any mutation (staleTime: 0 + refetch).
+- Prisma unique constraint violations (duplicate slug) show a friendly message instead of a generic 500.

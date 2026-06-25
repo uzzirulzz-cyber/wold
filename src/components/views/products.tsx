@@ -44,25 +44,42 @@ export function ProductsView() {
   if (filterFeatured) qs.set('featured', 'true')
   if (filterTrending) qs.set('trending', 'true')
 
-  const { data, isLoading } = useQuery<{ products: Product[] }>({
+  const { data, isLoading, refetch } = useQuery<{ products: Product[] }>({
     queryKey: ['products', type, status, search, filterFeatured, filterTrending],
     queryFn: () => fetch(`/api/products?${qs}`).then((r) => r.json()),
+    staleTime: 0,
   })
   const products = data?.products || []
 
   const createMut = useMutation({
-    mutationFn: (body: any) => fetch('/api/products', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json()),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['products'] }); toast.success('Product created'); setEditorOpen(false) },
-    onError: () => toast.error('Failed to create product'),
+    mutationFn: async (body: any) => {
+      const res = await fetch('/api/products', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`)
+      return data
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['products'] }); refetch(); toast.success('Product created'); setEditorOpen(false) },
+    onError: (e: any) => toast.error('Failed to create product', { description: e?.message || 'Unknown error' }),
   })
   const updateMut = useMutation({
-    mutationFn: ({ id, body }: { id: string; body: any }) => fetch(`/api/products/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json()),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['products'] }); toast.success('Product updated'); setEditorOpen(false); setEditing(null) },
-    onError: () => toast.error('Failed to update product'),
+    mutationFn: async ({ id, body }: { id: string; body: any }) => {
+      const res = await fetch(`/api/products/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`)
+      return data
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['products'] }); refetch(); toast.success('Product updated'); setEditorOpen(false); setEditing(null) },
+    onError: (e: any) => toast.error('Failed to update product', { description: e?.message || 'Unknown error' }),
   })
   const deleteMut = useMutation({
-    mutationFn: (id: string) => fetch(`/api/products/${id}`, { method: 'DELETE' }).then((r) => r.json()),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['products'] }); toast.success('Product deleted'); setDeleteId(null) },
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`)
+      return data
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['products'] }); refetch(); toast.success('Product deleted'); setDeleteId(null) },
+    onError: (e: any) => toast.error('Failed to delete product', { description: e?.message || 'Unknown error' }),
   })
 
   const openNew = () => { setEditing(null); setEditorOpen(true) }
