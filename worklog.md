@@ -786,3 +786,22 @@ Stage Summary:
   * Self-healing APIs auto-fix missing customizations on every request (hero images + product images).
   * Even if the production DB is reset, the app will self-heal on the first page load.
 - No manual intervention needed — just deploy and visit the site.
+
+---
+Task ID: 32
+Agent: Main (orchestrator)
+Task: Push deployment fix to GitHub with new PAT
+
+Work Log:
+- Previous PAT (ghp_UonX3GEd...) was revoked (returned "Bad credentials").
+- User provided new PAT (ghp_cNcKVtF4...).
+- Set k2 remote URL with new token, pushed main → 7d35f69..4846648 success.
+- Verified via GitHub API: commit 4846648 "fix: changes not appearing after deployment" is now on uzzirulzz-cyber/k2 main branch.
+- Removed token from .git/config (security — remote URL cleaned back to https://github.com/uzzirulzz-cyber/k2.git).
+
+Stage Summary:
+- Deployment fix is now pushed to GitHub. Vercel will auto-deploy.
+- On first visit to playbeat.digital/ after deploy, the self-healing APIs will auto-fix:
+  * Hero section images → /hero-gamer-setup.jpg + /hero-rgb-keyboard.jpg
+  * 22 product images → real sfile.chatglm.cn URLs
+- No more data wiping on future deploys (prisma db push + seed removed from vercel.json buildCommand).
