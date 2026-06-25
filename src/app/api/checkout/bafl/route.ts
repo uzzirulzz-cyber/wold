@@ -32,13 +32,38 @@ export async function POST(req: NextRequest) {
     const orderId = 'PB' + Date.now().toString(36).toUpperCase()
     const amount = Number(price).toFixed(2)
     const timestamp = new Date().toISOString()
+    const origin = req.headers.get('origin') || 'https://playbeat.digital'
+
+    // Create order in DB upfront (so webhook can find it when payment gateway calls back)
+    try {
+      await db.order.create({
+        data: {
+          orderNumber: orderId,
+          customerName: customerEmail || 'Customer',
+          customerEmail: customerEmail || '',
+          status: 'pending',
+          paymentStatus: 'unpaid',
+          paymentMethod: paymentMethod,
+          subtotal: Number(price),
+          tax: 0,
+          discount: 0,
+          shipping: 0,
+          total: Number(price),
+          currency: 'PKR',
+          items: JSON.stringify([{ productId, productName, duration, qty: 1, total: Number(price) }]),
+        },
+      })
+    } catch (e) {
+      // Order might already exist — that's ok
+      console.log('[checkout.bafl] Order create (might exist):', e instanceof Error ? e.message : e)
+    }
 
     // Step 1: Handshake — request AuthToken from BAFL
     const handshakePayload = {
       HS_ChannelId: channelId,
       HS_MerchantId: merchantId,
       HS_StoreId: storeId,
-      HS_ReturnURL: `${req.headers.get('origin') || 'https://playbeat.digital'}/checkout?bafl=callback&orderId=${orderId}`,
+      HS_ReturnURL: `${origin}/api/webhooks/payments?orderId=${orderId}&gateway=bafl`,
       HS_MerchantHash: merchantHash,
       HS_MerchantUsername: merchantUsername,
       HS_MerchantPassword: merchantPassword,

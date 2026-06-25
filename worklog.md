@@ -863,3 +863,33 @@ Work Log:
 Stage Summary:
 - ALL 38 products on production now have real product cover art — none left behind.
 - Self-healing code updated with all 25 real image URLs (22 original + 3 new) so any future DB reset will auto-fix on first page load.
+
+---
+Task ID: 35
+Agent: Main (orchestrator)
+Task: Create payment webhook endpoints for real payment processing
+
+Work Log:
+- Created /api/webhooks/payments (universal webhook for BAFL, Easypaisa, JazzCash):
+  * Accepts POST with JSON or form-encoded payload
+  * Fields: orderId, status, transactionId, amount, gateway
+  * On success: marks order as completed + paymentStatus=paid, creates Payment record, assigns license keys
+  * On failure: marks order as failed, records failed payment
+  * GET endpoint shows webhook info + expected fields
+- Created /api/webhooks/stripe (Stripe-specific webhook):
+  * Handles payment_intent.succeeded and payment_intent.payment_failed events
+  * Reads orderId from payment intent metadata
+  * Creates/updates order + payment records
+  * Assigns license keys on success
+  * URL: https://playbeat.digital/api/webhooks/stripe (for Stripe Dashboard config)
+- Updated /api/checkout (Stripe) to create order in DB upfront — so webhook can find it
+- Updated /api/checkout/bafl to create order upfront + set HS_ReturnURL to webhook endpoint
+- Both webhooks tested locally: POST callbacks received and processed correctly
+- Lint clean. Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- Two webhook endpoints ready for production:
+  1. https://playbeat.digital/api/webhooks/payments — for Bank Alfalah, Easypaisa, JazzCash
+  2. https://playbeat.digital/api/webhooks/stripe — for Stripe
+- Orders are now created upfront in the DB when checkout starts, so webhook callbacks can find them.
+- On payment success: order → completed, payment → paid, license keys → assigned automatically.
