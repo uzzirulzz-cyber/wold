@@ -310,6 +310,118 @@ function HeroSection({ section }: { section: StorefrontSection }) {
   )
 }
 
+/* ---------- Most Wanted (pinned at top with banner + live ticker) ---------- */
+function MostWantedSection({ section, data }: { section: StorefrontSection; data: StorefrontData }) {
+  // Most-wanted product keywords (Netflix, Disney+, Prime Video, Spotify, YouTube, ChatGPT, Canva, etc.)
+  const mostWantedKeywords = [
+    'netflix', 'disney', 'prime video', 'spotify', 'youtube', 'chatgpt', 'canva',
+    'crunchyroll', 'apple music', 'apple tv', 'paramount', 'max premium', 'hbo',
+  ]
+  const allProducts = [...(data.trending || []), ...(data.featured || []), ...(data.products || [])]
+  const seen = new Set<string>()
+  const hotProducts = allProducts.filter((p) => {
+    if (seen.has(p.id)) return false
+    const name = p.name.toLowerCase()
+    if (mostWantedKeywords.some((kw) => name.includes(kw))) {
+      seen.add(p.id)
+      return true
+    }
+    return false
+  }).slice(0, section.productCount || 8)
+
+  if (hotProducts.length === 0) return null
+
+  // Live ticker items — hottest products with prices
+  const tickerItems = hotProducts.map((p) => ({
+    name: p.name,
+    price: p.price,
+    sales: p.salesCount || 0,
+  }))
+
+  return (
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      {/* === Banner === */}
+      <motion.div
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="relative overflow-hidden rounded-2xl border-2 border-red-500/30"
+      >
+        {/* Gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500" />
+        {/* Decorative pattern */}
+        <div className="pointer-events-none absolute inset-0 opacity-20" style={{
+          backgroundImage: 'radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 50%, white 1px, transparent 1px)',
+          backgroundSize: '30px 30px',
+        }} />
+        {/* Glow blobs */}
+        <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-yellow-300/30 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-red-400/30 blur-2xl" />
+
+        <div className="relative flex items-center justify-between gap-4 p-4 sm:p-5">
+          <div className="flex items-center gap-3">
+            {/* Flame icon with pulse */}
+            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm ring-2 ring-white/30">
+              <Flame className="h-6 w-6 text-white" />
+              <span className="absolute -right-1 -top-1 flex h-4 w-4">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-300 opacity-75" />
+                <span className="relative inline-flex h-4 w-4 rounded-full bg-yellow-400" />
+              </span>
+            </div>
+            <div>
+              <h2 className="text-lg font-extrabold tracking-tight text-white drop-shadow sm:text-xl">
+                {section.title || 'Most Wanted — Popular & Hot'}
+              </h2>
+              <p className="text-xs text-white/90 drop-shadow sm:text-sm">
+                {section.subtitle || '🔥 Fastest-moving subscriptions worldwide — pinned at top'}
+              </p>
+            </div>
+          </div>
+          {/* Live badge */}
+          <div className="hidden shrink-0 items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm ring-1 ring-white/30 sm:flex">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            LIVE
+          </div>
+        </div>
+      </motion.div>
+
+      {/* === Live Ticker (scrolling marquee) === */}
+      <div className="relative mt-2 overflow-hidden rounded-xl border border-border bg-muted/40">
+        {/* Gradient fades on edges */}
+        <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-12 bg-gradient-to-r from-background to-transparent" />
+        <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-12 bg-gradient-to-l from-background to-transparent" />
+        <div className="flex items-center gap-2 py-2">
+          <span className="ml-3 flex shrink-0 items-center gap-1 rounded-full bg-red-500/10 px-2.5 py-1 text-[10px] font-bold uppercase text-red-600 dark:text-red-400">
+            <Flame className="h-3 w-3" /> Hot
+          </span>
+          <div className="flex animate-marquee gap-8 whitespace-nowrap pl-4">
+            {[...tickerItems, ...tickerItems, ...tickerItems].map((item, i) => (
+              <span key={i} className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
+                <span className="text-muted-foreground">{item.name}</span>
+                <span className="font-bold text-emerald-600 dark:text-emerald-400">Rs {item.price.toLocaleString()}</span>
+                {item.sales > 0 && (
+                  <span className="text-[10px] text-muted-foreground">{item.sales} sold</span>
+                )}
+                <span className="text-red-500">•</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* === Product Grid === */}
+      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {hotProducts.map((p, i) => (
+          <ProductCard key={p.id} product={p} index={i} showTrendingBadge />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 /* ---------- Trending Worldwide (streaming apps) ---------- */
 function TrendingWorldwideSection({ section, data }: { section: StorefrontSection; data: StorefrontData }) {
   // Filter trending products that are streaming-related (Netflix, Prime Video, Disney+, etc.)
@@ -600,6 +712,8 @@ export function SectionRenderer({
   switch (section.type) {
     case 'announcement':
       return <AnnouncementSection section={section} />
+    case 'most-wanted':
+      return <MostWantedSection section={section} data={data} />
     case 'navigation':
       return <NavigationSection section={section} />
     case 'hero':

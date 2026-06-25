@@ -308,3 +308,15 @@
   transform: translateY(-3px);
   box-shadow: 0 18px 40px -18px rgba(239, 68, 68, 0.35);
 }
+
+/* Marquee scrolling ticker (Most Wanted live ticker) */
+@keyframes pb-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-33.333%); }
+}
+.animate-marquee {
+  animation: pb-marquee 30s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}

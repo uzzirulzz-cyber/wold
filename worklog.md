@@ -1137,3 +1137,50 @@ Stage Summary:
 - Features popular streaming apps: Netflix, Prime Video, Disney+, HBO Max, Crunchyroll, Spotify, YouTube Premium, Ullu, Chaupal.
 - Section has a gradient banner with "Live Worldwide" pulse indicator.
 - Admin can edit the section title/subtitle/product count in Homepage Builder.
+
+---
+Task ID: 43
+Agent: Main (orchestrator)
+Task: Add Most Wanted section (pinned at top with banner + live ticker) + 10 new products + category structure
+
+Work Log:
+- Searched real images for 10 new products via image-search skill (all 10 found, all HTTP 200).
+- Added 10 new products to production Neon DB with actual prices + real images + 30% discount + featured+trending:
+  * Apple TV+ Premium 1M — Rs 450 (Streaming Subscriptions)
+  * Paramount+ Premium 1M — Rs 350 (Streaming Subscriptions)
+  * Max Premium 1M — Rs 650 (Streaming Subscriptions)
+  * YouTube Music Premium 1M — Rs 350 (Music Subscriptions)
+  * Apple Music Premium 1M — Rs 400 (Music Subscriptions)
+  * Tidal HiFi 1M — Rs 500 (Music Subscriptions)
+  * Canva Pro 1M — Rs 600 (AI & Productivity)
+  * PlayStation Plus 1M — Rs 1200 (Gaming)
+  * Xbox Game Pass 1M — Rs 1000 (Gaming)
+  * Nintendo Switch Online 1M — Rs 800 (Gaming)
+- Marked all existing streaming products (Netflix, Disney+, Prime Video, Crunchyroll, Spotify, YouTube, ChatGPT, Amazon Prime, HBO Max) as featured+trending.
+- Updated categories to new structure:
+  * Streaming Subscriptions (3 products)
+  * Music Subscriptions (3 products)
+  * AI & Productivity (6 products)
+  * Gaming (3 products)
+  * VPN & Security (3 products)
+  * Gift Cards (5 products)
+- Added "Most Wanted" section to homepage.sections (pinned after announcement, before navigation):
+  * id: sec-most-wanted, type: most-wanted
+  * title: "Most Wanted — Popular & Hot"
+  * subtitle: "🔥 Fastest-moving subscriptions worldwide — pinned at top for instant access"
+- Created MostWantedSection component in section-renderer.tsx:
+  * Banner: gradient (red→orange→yellow) with Flame icon + pulse badge + "LIVE" indicator
+  * Live Ticker: scrolling marquee showing product names + prices + sales count (pauses on hover)
+  * Product Grid: responsive 2/3/4 cols with trending badges
+  * Filters most-wanted keywords: netflix, disney, prime video, spotify, youtube, chatgpt, canva, crunchyroll, apple music, apple tv, paramount, max premium, hbo
+- Added marquee animation to globals.css (pb-marquee keyframes, 30s linear infinite, pauses on hover).
+- Added 'most-wanted' to SectionRenderer switch, homepage builder PALETTE, SectionPreview, SectionEditor.
+- Verified production API: Most Wanted section present + visible, 62 total products, 47 featured, 41 trending.
+- Lint clean. Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- "Most Wanted — Popular & Hot" section now pinned at top of storefront homepage (after announcement bar).
+- Features: gradient banner + live scrolling ticker (product names, prices, sales) + product grid.
+- 10 new products added (Apple TV+, Paramount+, Max, YouTube Music, Apple Music, Tidal, Canva Pro, PS Plus, Xbox Game Pass, Nintendo Switch Online).
+- Category structure updated: Streaming Subscriptions, Music Subscriptions, AI & Productivity, Gaming, VPN & Security, Gift Cards.
+- Total inventory: 62 products.

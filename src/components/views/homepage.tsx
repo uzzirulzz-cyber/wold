@@ -62,6 +62,7 @@ const PALETTE: SectionDef[] = [
   { type: 'featured', label: 'Featured Products', icon: Star, desc: 'Highlighted product grid', gradient: 'from-orange-500 to-amber-500' },
   { type: 'trending', label: 'Trending', icon: Flame, desc: 'Hot products this week', gradient: 'from-red-500 to-rose-500' },
   { type: 'trending-worldwide', label: 'Trending Worldwide', icon: Globe, desc: 'Popular streaming apps — Netflix, Prime, Disney+', gradient: 'from-red-500 via-orange-500 to-yellow-500' },
+  { type: 'most-wanted', label: 'Most Wanted', icon: Flame, desc: 'Pinned banner + live ticker of hot products', gradient: 'from-red-600 via-orange-500 to-yellow-500' },
   { type: 'bestvalue', label: 'Best Value', icon: Trophy, desc: 'Top deals & bundles', gradient: 'from-emerald-500 to-teal-500' },
   { type: 'flash', label: 'Flash Deals', icon: Zap, desc: 'Time-limited offers', gradient: 'from-amber-500 to-yellow-500' },
   { type: 'categories', label: 'Categories', icon: Grid3x3, desc: 'Browse by category', gradient: 'from-blue-500 to-indigo-500' },
@@ -504,6 +505,7 @@ function SectionPreview({ section }: { section: EnabledSection }) {
     case 'featured':
     case 'trending':
     case 'trending-worldwide':
+    case 'most-wanted':
     case 'bestvalue':
     case 'flash':
       return (
@@ -609,6 +611,7 @@ function SectionEditor({ section, onSave }: { section: EnabledSection; onSave: (
       case 'featured':
       case 'trending':
       case 'trending-worldwide':
+      case 'most-wanted':
       case 'bestvalue':
       case 'flash':
         return (
