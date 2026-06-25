@@ -1,6 +1,17 @@
 import { PrismaClient } from '@prisma/client'
 
-const db = new PrismaClient()
+// Ensure DATABASE_URL is available (Vercel sometimes doesn't pass it to seed)
+if (!process.env.DATABASE_URL && process.env.POSTGRES_URL) {
+  process.env.DATABASE_URL = process.env.POSTGRES_URL
+}
+
+const db = new PrismaClient({
+  datasources: {
+    db: {
+      url: process.env.DATABASE_URL,
+    },
+  },
+})
 
 const productTypes = ['Games', 'Gift Cards', 'Software', 'AI Tools', 'Accounts', 'Subscriptions', 'Top-Up', 'Game Items']
 const categories = [
