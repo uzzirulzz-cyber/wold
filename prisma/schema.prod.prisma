@@ -6,8 +6,8 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DATABASE_URL")
+  url       = "postgresql://neondb_owner:npg_SJ4s0UBuAEpi@ep-crimson-shadow-ainlmwon-pooler.c-4.us-east-1.aws.neon.tech/neondb?sslmode=require"
+  directUrl = "postgresql://neondb_owner:npg_SJ4s0UBuAEpi@ep-crimson-shadow-ainlmwon-pooler.c-4.us-east-1.aws.neon.tech/neondb?sslmode=require"
 }
 
 model Product {
