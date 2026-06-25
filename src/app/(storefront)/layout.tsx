@@ -1,8 +1,11 @@
 import type { Metadata } from 'next'
+import dynamic from 'next/dynamic'
 import { StorefrontHeader } from '@/components/storefront/header'
 import { StorefrontFooter } from '@/components/storefront/footer'
-import { InstallAppButton } from '@/components/storefront/install-app'
-import { FloatingAppButton } from '@/components/storefront/floating-app-button'
+
+// Dynamically import client-only components to prevent hydration errors
+const InstallAppButton = dynamic(() => import('@/components/storefront/install-app').then(m => ({ default: m.InstallAppButton })), { ssr: false })
+const FloatingAppButton = dynamic(() => import('@/components/storefront/floating-app-button').then(m => ({ default: m.FloatingAppButton })), { ssr: false })
 
 export const metadata: Metadata = {
   title: 'Playbeat.Digital — Premium Digital Marketplace',
