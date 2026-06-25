@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "cp prisma/schema.prod.prisma prisma/schema.prisma && rm -rf node_modules/.prisma && prisma generate && (prisma db push --accept-data-loss || true) && (prisma db seed || true) && next build",
+  "buildCommand": "cp prisma/schema.prod.prisma prisma/schema.prisma && rm -rf node_modules/.prisma && prisma generate && next build",
   "installCommand": "bun install"
 }

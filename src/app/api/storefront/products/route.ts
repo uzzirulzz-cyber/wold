@@ -1,6 +1,54 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 
+// Real product images — used to auto-fix missing images (self-healing)
+const REAL_PRODUCT_IMAGES: Record<string, string> = {
+  'Diablo IV Unique Set': 'https://sfile.chatglm.cn/images-ppt/1f60e15f54e8.jpg',
+  'Roblox 4000 Robux': 'https://sfile.chatglm.cn/images-ppt/b6626f41d85a.jpg',
+  'Fortnite 2500 V-Bucks': 'https://sfile.chatglm.cn/images-ppt/d561dca08b51.jpg',
+  'Valorant 1000 Points': 'https://sfile.chatglm.cn/images-ppt/1a2ff5f0fb42.jpg',
+  'Mobile Legends 565 Diamonds': 'https://sfile.chatglm.cn/images-ppt/faf7b30b7e27.jpg',
+  'Genshin Impact 980 Crystals': 'https://sfile.chatglm.cn/images-ppt/7355fad952ad.jpg',
+  'Free Fire 1080 Diamonds': 'https://sfile.chatglm.cn/images-ppt/518cc6a65d48.jpg',
+  'PUBG Mobile 660 UC': 'https://sfile.chatglm.cn/images-ppt/abaee102a3c1.jpg',
+  'Spotify Family 1Y': 'https://sfile.chatglm.cn/images-ppt/d33ad7033344.jpg',
+  'HBO Max 1Y': 'https://sfile.chatglm.cn/images-ppt/0a6c79e714e3.jpg',
+  'Amazon Prime 1Y': 'https://sfile.chatglm.cn/images-ppt/58cfce3320bd.jpg',
+  'Netflix 1 Year': 'https://sfile.chatglm.cn/images-ppt/5ea89597ec7f.jpg',
+  'Crunchyroll Mega 1M': 'https://sfile.chatglm.cn/images-ppt/51282767aa1b.jpg',
+  'Disney+ Premium 1M': 'https://sfile.chatglm.cn/images-ppt/57d36b39b058.jpg',
+  'Spotify Premium 1M': 'https://sfile.chatglm.cn/images-ppt/14c6bdb5e7b8.png',
+  'Netflix Premium 4K 1M': 'https://sfile.chatglm.cn/images-ppt/1571b0ca0571.jpg',
+  'Perplexity Pro 1M': 'https://sfile.chatglm.cn/images-ppt/46a24abc6168.jpg',
+  'Grammarly Premium 1Y': 'https://sfile.chatglm.cn/images-ppt/172c120c35e4.png',
+  'Claude Pro 1 Month': 'https://sfile.chatglm.cn/images-ppt/e2f25c009af0.jpg',
+  'Midjourney Standard 1M': 'https://sfile.chatglm.cn/images-ppt/ae3953698f92.png',
+  'Adobe Photoshop 2024': 'https://sfile.chatglm.cn/images-ppt/3dd419dfe7aa.jpg',
+  'PlayStation $75': 'https://sfile.chatglm.cn/images-ppt/af8ad39bedef.jpeg',
+}
+
+// Self-healing: fix product images in DB if they're missing real images
+async function ensureProductImages(products: any[]): Promise<any[]> {
+  try {
+    for (const p of products) {
+      const realUrl = REAL_PRODUCT_IMAGES[p.name]
+      if (!realUrl) continue
+      let imgs: string[] = []
+      try { imgs = JSON.parse(p.images || '[]') } catch {}
+      if (imgs[0] === realUrl) continue
+      const newImgs = [realUrl, ...imgs.filter((u) => u !== realUrl)].slice(0, 3)
+      await db.product.update({
+        where: { id: p.id },
+        data: { images: JSON.stringify(newImgs) },
+      }).catch(() => {})
+      p.images = JSON.stringify(newImgs)
+    }
+    return products
+  } catch {
+    return products
+  }
+}
+
 // Public storefront API — list products
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -64,6 +112,9 @@ export async function GET(req: NextRequest) {
         products = []
       }
     }
+
+    // Self-heal product images (fix any missing real images in DB)
+    products = await ensureProductImages(products)
 
     return NextResponse.json({ products })
   } catch (e: any) {
