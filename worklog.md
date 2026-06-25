@@ -1059,3 +1059,49 @@ Stage Summary:
 - ALL 38 products have SEO-optimized descriptions (~90% optimized — keyword-rich, includes "Pakistan", "buy", "instant delivery", "100% genuine", payment methods).
 - Product cards will show "-30%" discount badges on the storefront.
 - Production DB fully restored with all products.
+
+---
+Task ID: 41
+Agent: Main (orchestrator)
+Task: Capture products from subscription.pk, define as Playbeat, add to inventory with actual prices + real images
+
+Work Log:
+- Used web-reader skill (z-ai page_reader) to fetch https://www.subscription.pk/ homepage.
+- Parsed HTML to extract 14 products with:
+  * Product names (from h3 headings)
+  * Actual prices in PKR (from "Rs XXX" spans)
+  * Product descriptions (from p tags)
+  * Real product images (from uploads/products/ image URLs on subscription.pk)
+- Verified all 14 product images return HTTP 200 from subscription.pk CDN.
+- Added all 14 products to production Neon PostgreSQL DB as Playbeat products:
+  * Brand: "Playbeat"
+  * Actual prices from subscription.pk (Rs 199 - Rs 16,999)
+  * 30% discount applied (comparePrice = price / 0.7)
+  * Real product images (subscription.pk/uploads/products/*.png)
+  * SEO-optimized descriptions (~200 chars each)
+  * Featured + Trending = true (appear first in inventory)
+  * Multiple pricing tiers (1M/3M/6M/1Y at 2.7x/5x/9x)
+  * Categorized: Subscriptions, Software (VPN), AI Tools
+- Products added:
+  1. Netflix 1 Month Local — Rs 499
+  2. Prime Video 1 Month — Rs 199
+  3. Netflix + Prime Video 1 Month Offer — Rs 599
+  4. Chaupal Single Screen 1 Month — Rs 798
+  5. NordVPN 1 Month — Rs 499
+  6. Surfshark VPN 1 Month — Rs 499
+  7. Ullu 1 Month — Rs 499
+  8. QuillBot Premium 1 Month — Rs 399
+  9. Google Veo 3 - 1 Month Normal — Rs 2000
+  10. Turnitin Instructor Account 1 Month — Rs 16999
+  11. ChatGPT 5 - 1 Month Semi-Private — Rs 1999
+  12. CapCut Pro 1 Month — Rs 1499
+  13. Crunchyroll Single Screen 1 Month — Rs 499
+  14. ExpressVPN 1 Month — Rs 800
+- Verified via production API: 52 total products (38 original + 14 new), all 14 sub.pk products visible with real images + actual prices + 30% discount.
+- Committed and pushed to GitHub k2 repo.
+
+Stage Summary:
+- 14 products captured from subscription.pk and added to Playbeat inventory.
+- All products have actual prices, real images, SEO descriptions, and 30% discount.
+- Total inventory: 52 products (38 original + 14 from subscription.pk).
+- New products are featured + trending (appear first on storefront).
